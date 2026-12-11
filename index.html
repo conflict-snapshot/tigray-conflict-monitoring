@@ -1,0 +1,949 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Tigray Conflict Monitor · 4–11 December 2026</title>
+<meta name="description" content="Conflict events in Tigray and Amhara, 4–11 December 2026: where fighting happened, who fought whom, and how solid each report is.">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.8.5/d3.min.js"></script>
+<style>
+:root{
+  --paper:#e9eef2; --sheet:#ffffff; --ink:#122634; --ink-2:#44596a; --ink-3:#7d8e9b; --rule:#dde5eb; --soft:#f2f6f8;
+  --blue:#156082; --blue-dk:#0d4560; --blue-lt:#4f93b5; --blue-xl:#8fbfd6; --red:#c62828; --red-lt:#ec8a84;
+  --band:#156082; --band-ink:#ffffff; --band-mute:#c7dde8; --hl:#ffb3ab;
+  --c-gov:#c62828; --c-strike:#0d4560; --c-fano:#e07b2e; --c-rsf:#7b3fa0; --c-unk:#8a99a6;
+  --land:#f1f5f8; --land-out:#e3eaef; --focus:#e4ecf2; --sea:#f8fafb;
+  --f:Verdana,"DejaVu Sans",Geneva,Tahoma,sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --paper:#08141c; --sheet:#0d1f2b; --ink:#e8eef2; --ink-2:#b0c1cd; --ink-3:#7f93a2; --rule:#1d3443; --soft:#122a39;
+  --blue:#2a87b3; --blue-dk:#7fb6d3; --blue-lt:#4fa3c9; --blue-xl:#9fd0e6; --red:#ef5a50; --red-lt:#f6a29c;
+  --band:#0f4a66; --band-mute:#a9c7d6; --c-gov:#ef5a50; --c-strike:#7fb6d3; --c-fano:#f0a060; --c-rsf:#b98ad6; --c-unk:#7f93a2;
+  --land:#132e3e; --land-out:#0c2230; --focus:#1a3a4d; --sea:#0a1b26; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --paper:#08141c; --sheet:#0d1f2b; --ink:#e8eef2; --ink-2:#b0c1cd; --ink-3:#7f93a2; --rule:#1d3443; --soft:#122a39;
+  --blue:#2a87b3; --blue-dk:#7fb6d3; --blue-lt:#4fa3c9; --blue-xl:#9fd0e6; --red:#ef5a50; --red-lt:#f6a29c;
+  --band:#0f4a66; --band-mute:#a9c7d6; --c-gov:#ef5a50; --c-strike:#7fb6d3; --c-fano:#f0a060; --c-rsf:#b98ad6; --c-unk:#7f93a2;
+  --land:#132e3e; --land-out:#0c2230; --focus:#1a3a4d; --sea:#0a1b26; color-scheme:dark}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--paper);color:var(--ink);font-family:var(--f);font-size:12px;line-height:1.45;padding-block:20px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.sheet{max-width:1400px;margin-inline:auto;background:var(--sheet);border-radius:8px;overflow:hidden;box-shadow:0 1px 2px #12263414,0 12px 40px #1226341a}
+.mast{position:relative;background:var(--band);color:var(--band-ink);padding:13px 26px 12px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:20px;align-items:end;border-bottom:4px solid var(--red)}
+.kicker{font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--band-mute);display:flex;gap:12px;flex-wrap:wrap}
+.kicker b{color:#fff}
+h1{font-weight:700;font-size:28px;line-height:1.1;margin:6px 0 6px;letter-spacing:-.01em;text-wrap:balance}
+h1 em{color:var(--hl);font-style:normal}
+.dek{margin:0;color:var(--band-mute);font-size:12px;max-width:120ch}
+.dek b{color:#fff}
+.period{font-size:10.5px;color:var(--band-mute);text-align:right;line-height:1.6;white-space:nowrap}
+.period strong{display:block;font-size:20px;color:#fff;font-weight:700;line-height:1.2}
+.theme{position:absolute;z-index:2;top:12px;right:16px;font:inherit;font-size:10px;background:transparent;color:var(--band-mute);border:1px solid #ffffff40;border-radius:999px;padding:2px 9px;cursor:pointer}
+.strip-head{display:flex;justify-content:space-between;gap:12px;padding:11px 26px 6px;flex-wrap:wrap}
+.label{font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-3)}
+.cards{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;padding:0 26px 13px}
+.card{background:var(--soft);border-radius:6px;padding:8px 12px 10px;min-width:0;display:flex;flex-direction:column;gap:1px;position:relative;overflow:hidden;border-top:3px solid var(--blue-xl)}
+.card.hot{background:var(--blue);color:#fff;border-top-color:var(--red)}
+.card.hot .k,.card.hot .d{color:#d9e8f0}
+.card.warn{border-top-color:var(--red)}
+.card .k{font-size:11px;color:var(--ink-2);line-height:1.3;min-height:2.6em}
+.card .v{font-size:30px;font-weight:700;line-height:1.05;margin-top:2px;font-variant-numeric:tabular-nums}
+.card .v small{font-size:14px;font-weight:400;opacity:.8}
+.card .d{font-size:10.5px;color:var(--ink-3);margin-top:3px}
+.card .bar{position:absolute;left:0;bottom:0;height:3px;background:var(--red)}
+.main{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:24px;padding:10px 26px 14px;border-top:1px solid var(--rule)}
+.sec-t{grid-column:1/-1;display:flex;justify-content:space-between;align-items:end;gap:16px;flex-wrap:wrap}
+h2{font-weight:700;font-size:17px;line-height:1.2;margin:3px 0 0;text-wrap:balance;color:var(--ink)}
+h3{font-weight:700;font-size:12.5px;margin:0 0 6px;color:var(--blue)}
+.note{font-size:10px;color:var(--ink-3);margin:6px 0 0;line-height:1.4}
+.legend{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:10.5px;color:var(--ink-2)}
+.legend span{display:inline-flex;align-items:center;gap:5px}
+.legend i{width:9px;height:9px;border-radius:50%;display:inline-block}
+.legend i.ring{background:transparent!important;border:2px solid var(--ink-2);width:10px;height:10px}
+.chart{position:relative;width:100%}
+.chart svg{display:block;width:100%;height:auto;overflow:visible}
+.chart text{font-family:var(--f)}
+.split{margin-top:14px}
+.when{padding:12px 26px 14px;border-top:1px solid var(--rule)}
+.lower{display:grid;grid-template-columns:minmax(0,1fr);gap:24px;padding:12px 26px 14px;border-top:1px solid var(--rule)}
+.log{max-height:520px;overflow:auto;border:1px solid var(--rule);border-radius:6px}
+.log table{width:100%;border-collapse:collapse;font-size:10.5px}
+.log th{position:sticky;top:0;background:var(--soft);text-align:left;font-weight:700;color:var(--ink-2);padding:6px 8px;border-bottom:1px solid var(--rule);z-index:1}
+.log td{padding:6px 8px;border-bottom:1px solid var(--rule);vertical-align:top;color:var(--ink-2)}
+.log td b{color:var(--ink);font-weight:700}
+.log a{color:var(--blue)}
+.log tr.on td{background:var(--soft)}
+.pill{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;vertical-align:middle}
+.pill.ring{background:transparent!important;border:1.8px solid}
+.conf{display:inline-block;font-size:9.5px;font-weight:700;padding:1px 6px;border-radius:999px;white-space:nowrap;margin-top:3px}
+.conf.c{background:#e3f1ea;color:#1d6b46} .conf.r{background:var(--soft);color:var(--ink-2);border:1px solid var(--rule)} .conf.x{color:var(--red);border:1px dashed var(--red)}
+:root[data-theme="dark"] .conf.c{background:#14382a;color:#7fd3a6}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .conf.c{background:#14382a;color:#7fd3a6}}
+.filt{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 8px;align-items:center}
+.filt button{font:inherit;font-size:10.5px;border:1px solid var(--rule);background:var(--sheet);color:var(--ink-2);border-radius:999px;padding:3px 10px;cursor:pointer}
+.filt button[aria-pressed="true"]{background:var(--blue);border-color:var(--blue);color:#fff}
+.filt .dl{margin-left:auto;color:var(--blue);border-color:var(--blue)}
+.views{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 8px}
+.views button{font:inherit;font-size:10.5px;border:1px solid var(--rule);background:var(--sheet);color:var(--ink-2);border-radius:999px;padding:3px 10px;cursor:pointer}
+.views button[aria-pressed="true"]{background:var(--blue);border-color:var(--blue);color:#fff}
+.foot{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;padding:8px 26px 10px;font-size:9.5px;color:var(--ink-3);border-top:1px solid var(--rule);background:var(--soft)}
+.tip{position:absolute;pointer-events:none;background:var(--sheet);color:var(--ink);border:1px solid var(--rule);border-radius:6px;box-shadow:0 8px 24px #12263426;padding:7px 9px;font-size:11px;line-height:1.4;max-width:300px;z-index:9}
+.tip .h{font-size:10px;color:var(--ink-3)} .tip .t{font-weight:700}
+.tip .x{margin-top:5px;padding-top:5px;border-top:1px solid var(--rule);color:var(--ink-2)}
+.tip b{font-weight:700;color:var(--ink)}
+.tip .src{margin-top:5px;font-size:10px;color:var(--ink-3)}
+.mapwrap{position:relative;border:1px solid var(--rule);border-radius:8px;overflow:hidden}
+.mapwrap .chart{min-height:360px}
+.pin{cursor:pointer}.pin:focus{outline:none}
+.pin.on path{stroke:var(--ink);stroke-width:2.2;stroke-dasharray:none}
+.mlegend{position:absolute;left:10px;bottom:10px;background:color-mix(in srgb,var(--sheet) 92%,transparent);border:1px solid var(--rule);border-radius:6px;padding:6px 9px;font-size:10.5px;line-height:1.75;color:var(--ink-2)}
+.mlegend div{display:flex;align-items:center;gap:6px;white-space:nowrap}
+.mlegend hr{border:0;border-top:1px solid var(--rule);margin:3px 0}
+.mtip{max-width:310px}
+@media (max-width:520px){.mlegend{position:static;border:0;border-top:1px solid var(--rule);border-radius:0;display:flex;flex-wrap:wrap;gap:2px 12px}.mlegend hr{display:none}}
+@media (max-width:1100px){.main{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr)}.lower{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:760px){.cards{grid-template-columns:repeat(3,minmax(0,1fr))}.main{grid-template-columns:1fr}.mast{grid-template-columns:1fr}.period{text-align:left}}
+@media (max-width:700px){.theme{position:static;margin-bottom:8px;justify-self:start}}
+@media (max-width:600px){h1{font-size:21px}.mast{padding:12px 16px}.cards,.main,.when,.lower,.strip-head,.foot{padding-left:16px;padding-right:16px}}
+@media (max-width:460px){.cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media print{body{background:#fff;padding:0}.sheet{box-shadow:none;border-radius:0;max-width:none}.theme,.filt,.views{display:none}.log{max-height:none}}
+</style>
+</head>
+<body>
+<article class="sheet" id="sheet">
+  <header class="mast">
+    <button class="theme" id="theme" type="button">Light / dark</button>
+    <div>
+      <div class="kicker"><b>Tigray Conflict Monitor</b><span>Weekly incident dashboard · Tigray and Amhara</span></div>
+      <h1>Fighting concentrates on <em>Irob and the Eritrean border</em> as Fano gains in Gojjam and alleged RSF deployments shadow north-west Amhara</h1>
+      <p class="dek" id="dek"></p>
+    </div>
+    <div class="period"><strong>4 – 11 Dec 2026</strong>Weekly snapshot · Updated 11 Dec 2026</div>
+  </header>
+
+  <div class="strip-head"><span class="label">Scale and reliability of reporting · all events</span></div>
+  <section class="cards" id="cards" aria-label="Headline figures"></section>
+
+  <section class="main">
+    <div class="sec-t">
+      <div><span class="label">Where · Tigray and Amhara</span><h2>Federal drones and artillery pound Irob; the TDF answers with clashes and ambushes in central Tigray</h2></div>
+      <div class="legend" id="legend"></div>
+    </div>
+    <div class="mapcol" id="mapcol">
+      <div class="views" id="views"></div>
+      <div class="mapwrap"><div class="chart" id="map"></div>
+        <div class="mlegend" aria-label="Map key">
+          <div><svg width="12" height="16" viewBox="-7 -17 14 18"><path d="M0,0 C-1.3,-4 -5.5,-6.5 -5.5,-10.5 A5.5,5.5 0 1 1 5.5,-10.5 C5.5,-6.5 1.3,-4 0,0 Z" fill="#d0283e" stroke="#fff"/></svg>Non-State Armed Group (TDF, Fano, RSF)</div>
+          <div><svg width="12" height="16" viewBox="-7 -17 14 18"><path d="M0,0 C-1.3,-4 -5.5,-6.5 -5.5,-10.5 A5.5,5.5 0 1 1 5.5,-10.5 C5.5,-6.5 1.3,-4 0,0 Z" fill="#1f6b3d" stroke="#fff"/></svg>Security Forces (ENDF, federal police)</div>
+          <div><svg width="12" height="16" viewBox="-7 -17 14 18"><path d="M0,0 C-1.3,-4 -5.5,-6.5 -5.5,-10.5 A5.5,5.5 0 1 1 5.5,-10.5 C5.5,-6.5 1.3,-4 0,0 Z" fill="#7c828d" stroke="#fff"/></svg>Unattributed or disputed</div>
+          <hr><div><svg width="12" height="16" viewBox="-7 -17 14 18"><path d="M0,0 C-1.3,-4 -5.5,-6.5 -5.5,-10.5 A5.5,5.5 0 1 1 5.5,-10.5 C5.5,-6.5 1.3,-4 0,0 Z" fill="none" stroke="#7c828d" stroke-width="1.6" stroke-dasharray="2.2 1.6"/></svg>Hollow: one-sided claim or unverified</div>
+        </div></div>
+      <p class="note">Markers coloured by actor; clashes between the TDF or Fano and federal forces are coloured as NSAG. Hollow dashed markers are one-sided claims or reports the outlet could not verify. Point at or tap a marker for details and source; use Irob close-up to separate the border cluster. Some locations are given only by district or road; outlines are simplified.</p>
+    </div>
+    <div id="sidecol">
+      <h3>Who fought whom</h3>
+      <div class="chart" id="dyads"></div>
+      <div class="split"><h3>Events by front</h3><div class="chart" id="fronts"></div></div>
+      <div class="split"><h3>Kinds of event</h3><div class="chart" id="types"></div></div>
+      <p class="note">Solid bars: events reported by monitors or media. Dashed outlines: one-sided claims or unverified reports.</p>
+    </div>
+  </section>
+
+  <section class="when">
+    <span class="label">When · day by day</span>
+    <h2 style="margin-bottom:6px">Most reported activity fell on 4–7 December; Irob saw shelling and drone strikes on four consecutive days</h2>
+    <div class="chart" id="timeline"></div>
+    <p class="note">Thin lines under a dot show how long a multi-day event lasted. Nothing specific had been published for 9–11 December when this snapshot was compiled; the hatched band marks a reporting gap, not a lull in fighting.</p>
+  </section>
+
+  <section class="lower">
+    <div>
+      <span class="label">Incident log</span>
+      <h2 style="margin-bottom:2px" id="logtitle">All events</h2>
+      <div class="filt" id="filt"></div>
+      <div class="log"><table><thead><tr><th>Date</th><th>Where</th><th>What happened</th><th>Source</th></tr></thead><tbody id="logb"></tbody></table></div>
+    </div>
+  </section>
+  <footer class="foot"><span>Source: open-source information (ACLED alerts, Critical Threats, EEPA, Mereja, Wazema, The Horn Frequency and others). <span id="footn"></span> events, 4–11 Dec 2026. Claims and attributions are as reported and have not been independently verified.</span><span>Fatality figures are rarely reported and are not totalled.</span></footer>
+</article>
+
+<script>
+const INCIDENTS = [
+{
+"id": "E03",
+"date": "2026-12-04",
+"end_date": "",
+"region": "Tigray",
+"zone": "Central",
+"place": "Adet woreda",
+"lat": 13.86,
+"lon": 38.7,
+"precision": "Woreda",
+"event_type": "Armed clash",
+"actor_sector": "NSAG",
+"actors": "TDF vs ENDF",
+"summary": "Residents said fighting in Adet intensified during the week, disrupting transport and other services; fighting also continued in Aheferom.",
+"fatalities": "Not reported",
+"confidence": "Reported",
+"source": "Wazema",
+"url": "https://wazema.substack.com/p/abiy-defends-constitutional-amendment",
+"source2": "",
+"url2": ""
+},
+{
+"id": "E04",
+"date": "2026-12-04",
+"end_date": "",
+"region": "Tigray",
+"zone": "North Western",
+"place": "Adi Daero / May Hanse",
+"lat": 14.33,
+"lon": 38.22,
+"precision": "Area",
+"event_type": "Troop movement",
+"actor_sector": "NSAG",
+"actors": "TDF",
+"summary": "ACLED-based reporting said TDF units re-entered rural north-western Tigray, including Adi Daero, May Hanse, Zelazil and Dedebit, some reportedly from Eritrean territory.",
+"fatalities": "n/a",
+"confidence": "Reported",
+"source": "Mereja (citing ACLED, DW Amharic)",
+"url": "https://mereja.com/index/839920",
+"source2": "",
+"url2": ""
+},
+{
+"id": "E06",
+"date": "2026-12-04",
+"end_date": "2026-12-07",
+"region": "Tigray",
+"zone": "Eastern",
+"place": "Alitena (Irob)",
+"lat": 14.45,
+"lon": 39.52,
+"precision": "Town",
+"event_type": "Shelling",
+"actor_sector": "Security Forces",
+"actors": "ENDF",
+"summary": "Heavy ENDF artillery shelling hit Alitena from 3 to 7 December and stopped on 8 December. Local sources say the TDF still holds most of Irob woreda.",
+"fatalities": "Not reported",
+"confidence": "Reported",
+"source": "ACLED Ethiopia alerts",
+"url": "https://acleddata.com/ethiopia-alerts-archive",
+"source2": "EEPA Situation Report 787",
+"url2": "https://www.eepa.be/situation-report-kenya-court-strikes-us-health-deal-23-women-abducted-in-blue-nile-undocumented-ethiopians-arrested-in-marsabit/"
+},
+{
+"id": "E05",
+"date": "2026-12-04",
+"end_date": "2026-12-07",
+"region": "Tigray",
+"zone": "Eastern",
+"place": "Aroaro and Harazu, near Asimba (Irob)",
+"lat": 14.36,
+"lon": 39.66,
+"precision": "Area",
+"event_type": "Armed clash",
+"actor_sector": "NSAG",
+"actors": "TDF vs ENDF",
+"summary": "Clashes that began on 3 December around Aroaro and Harazu near Asimba continued through 7 December, according to local sources.",
+"fatalities": "Not reported",
+"confidence": "Reported",
+"source": "EEPA Situation Report 786",
+"url": "https://www.eepa.be/situation-report-constitutional-reform-in-ethiopia-food-shortages-in-northwestern-tigray-lead-to-11-deaths-foreign-rsf-fighters-trained-in-uae/",
+"source2": "",
+"url2": ""
+},
+{
+"id": "E01",
+"date": "2026-12-04",
+"end_date": "",
+"region": "Tigray",
+"zone": "Central",
+"place": "Naeder Adet",
+"lat": 13.93,
+"lon": 38.56,
+"precision": "Woreda",
+"event_type": "Drone strike",
+"actor_sector": "Security Forces",
+"actors": "ENDF",
+"summary": "Suspected ENDF drone strikes south of the B30 road between Axum and Shire, flagged by the Ethiopian Conflict Map.",
+"fatalities": "Not reported",
+"confidence": "Reported",
+"source": "Critical Threats",
+"url": "https://www.criticalthreats.org/briefs/ethiopia-war-security-review/december-8-2026",
+"source2": "",
+"url2": ""
+},
+{
+"id": "E02",
+"date": "2026-12-04",
+"end_date": "",
+"region": "Tigray",
+"zone": "Central",
+"place": "Rama–Adwa road",
+"lat": 14.3,
+"lon": 38.84,
+"precision": "Road segment",
+"event_type": "Armed clash",
+"actor_sector": "NSAG",
+"actors": "TDF vs ENDF",
+"summary": "Two conflict trackers on X reported fighting between the TDF and federal forces on the road linking Rama to Adwa.",
+"fatalities": "Not reported",
+"confidence": "Reported",
+"source": "Critical Threats",
+"url": "https://www.criticalthreats.org/briefs/ethiopia-war-security-review/december-8-2026",
+"source2": "",
+"url2": ""
+},
+{
+"id": "E12",
+"date": "2026-12-04",
+"end_date": "2026-12-07",
+"region": "Tigray",
+"zone": "Eastern",
+"place": "Zalambessa",
+"lat": 14.47,
+"lon": 39.393,
+"precision": "Town",
+"event_type": "Drone overflight",
+"actor_sector": "Security Forces",
+"actors": "ENDF; TDF present in town",
+"summary": "ENDF drones continued to fly over Zalambessa, where TDF troops are present; federal troops are stationed near the Zban Hutsa neighbourhood.",
+"fatalities": "None reported",
+"confidence": "Reported",
+"source": "EEPA Situation Report 786",
+"url": "https://www.eepa.be/situation-report-constitutional-reform-in-ethiopia-food-shortages-in-northwestern-tigray-lead-to-11-deaths-foreign-rsf-fighters-trained-in-uae/",
+"source2": "",
+"url2": ""
+},
+{
+"id": "E18",
+"date": "2026-12-05",
+"end_date": "",
+"region": "Amhara",
+"zone": "Central Gondar",
+"place": "Azezo (Gondar)",
+"lat": 12.55,
+"lon": 37.43,
+"precision": "Town",
+"event_type": "Foreign armed presence (alleged)",
+"actor_sector": "NSAG",
+"actors": "RSF (alleged by AFNM)",
+"summary": "The Amhara Fano National Movement claimed more than 10,000 RSF fighters are camped at Azezo, Chilga (Sereba), Metema, Shehedi, Addis Alem and Keterem, with mechanised units moved to Azezo.",
+"fatalities": "n/a",
+"confidence": "Claimed",
+"source": "Mereja",
+"url": "https://mereja.com/index/840011",
+"source2": "",
+"url2": ""
+},
+{
+"id": "E17",
+"date": "2026-12-05",
+"end_date": "",
+"region": "Amhara",
+"zone": "Bahir Dar",
+"place": "Bahir Dar air base",
+"lat": 11.61,
+"lon": 37.32,
+"precision": "Facility",
+"event_type": "Drone strike",
+"actor_sector": "Unattributed",
+"actors": "Attacker disputed (Fano or Sudanese drones)",
+"summary": "Drone strikes were reported again on military sites in Bahir Dar on Saturday night, including the air base; some accounts say the AHDE apartments were hit. Attribution is disputed and damage unconfirmed.",
+"fatalities": "None confirmed",
+"confidence": "Unverified",
+"source": "Mereja",
+"url": "https://mereja.com/index/840050",
+"source2": "",
+"url2": ""
+},
+{
+"id": "E19",
+"date": "2026-12-05",
+"end_date": "",
+"region": "Amhara",
+"zone": "West Gondar",
+"place": "Guang river / Abay Mesk",
+"lat": 12.72,
+"lon": 36.72,
+"precision": "Area (approx.)",
+"event_type": "Abduction",
+"actor_sector": "NSAG",
+"actors": "RSF (reported)",
+"summary": "RSF members reportedly seized cattle herders near the Guang river outside Gondar and destroyed crops; residents of Addis Alem and Guang were reportedly displaced.",
+"fatalities": "n/a",
+"confidence": "Unverified",
+"source": "The Horn Frequency",
+"url": "https://thehornfrequency.substack.com/p/rsf-members-reportedly-abduct-cattle",
+"source2": "Mereja",
+"url2": "https://mereja.com/index/840011"
+},
+{
+"id": "E09",
+"date": "2026-12-05",
+"end_date": "",
+"region": "Tigray",
+"zone": "Central",
+"place": "A2 highway east of Adwa",
+"lat": 14.19,
+"lon": 39.05,
+"precision": "Road segment",
+"event_type": "Ambush",
+"actor_sector": "NSAG",
+"actors": "TDF",
+"summary": "The TDF ambushed a federal convoy on the A2 east of Adwa and claimed 19 soldiers were killed.",
+"fatalities": "19 (TDF claim)",
+"confidence": "Claimed",
+"source": "Critical Threats",
+"url": "https://www.criticalthreats.org/briefs/ethiopia-war-security-review/december-8-2026",
+"source2": "",
+"url2": ""
+},
+{
+"id": "E10",
+"date": "2026-12-05",
+"end_date": "",
+"region": "Tigray",
+"zone": "North Western",
+"place": "Badme front",
+"lat": 14.681,
+"lon": 37.842,
+"precision": "Area",
+"event_type": "Armed clash",
+"actor_sector": "NSAG",
+"actors": "Federal forces and allies vs Eritrean and Tigrayan forces",
+"summary": "Further fighting near Badme was reported on Saturday, according to The Sudan Times citing ACLED.",
+"fatalities": "Not reported",
+"confidence": "Reported",
+"source": "Meskerem morning brief (citing The Sudan Times/ACLED)",
+"url": "https://meskerem.net/morning-brief-sunday-december-6-2026/",
+"source2": "",
+"url2": ""
+},
+{
+"id": "E08",
+"date": "2026-12-05",
+"end_date": "",
+"region": "Tigray",
+"zone": "Eastern",
+"place": "Dawhan (Irob)",
+"lat": 14.42,
+"lon": 39.61,
+"precision": "Town",
+"event_type": "Armed clash",
+"actor_sector": "NSAG",
+"actors": "TDF vs ENDF",
+"summary": "Clashes between the TDF and federal forces in Dawhan, flagged by the Ethiopian Conflict Map and ACLED.",
+"fatalities": "Not reported",
+"confidence": "Reported",
+"source": "Critical Threats",
+"url": "https://www.criticalthreats.org/briefs/ethiopia-war-security-review/december-8-2026",
+"source2": "",
+"url2": ""
+},
+{
+"id": "E07",
+"date": "2026-12-05",
+"end_date": "",
+"region": "Tigray",
+"zone": "Eastern",
+"place": "Dawhan – Masanu Dega (Irob)",
+"lat": 14.41,
+"lon": 39.63,
+"precision": "Town",
+"event_type": "Drone strike",
+"actor_sector": "Security Forces",
+"actors": "ENDF",
+"summary": "An ENDF drone strike hit the Masanu Dega area of Dawhan, injuring passers-by (taken to Adigrat hospital), destroying houses and killing livestock.",
+"fatalities": "None reported; several injured",
+"confidence": "Reported",
+"source": "ACLED Ethiopia alerts",
+"url": "https://acleddata.com/ethiopia-alerts-archive",
+"source2": "Mereja",
+"url2": "https://mereja.com/index/840056"
+},
+{
+"id": "E20",
+"date": "2026-12-06",
+"end_date": "",
+"region": "Amhara",
+"zone": "Awi",
+"place": "Fendika (Jawi woreda)",
+"lat": 11.17,
+"lon": 36.42,
+"precision": "Town (approx.)",
+"event_type": "Armed clash",
+"actor_sector": "NSAG",
+"actors": "Fano vs army, police and riot police",
+"summary": "A Fano statement claimed about two hours of fighting with the army, police and riot police around Fendika on Sunday morning.",
+"fatalities": "Not reported",
+"confidence": "Claimed",
+"source": "Mereja",
+"url": "https://mereja.com/index/840075",
+"source2": "",
+"url2": ""
+},
+{
+"id": "E23",
+"date": "2026-12-06",
+"end_date": "2026-12-07",
+"region": "Amhara",
+"zone": "West Gondar",
+"place": "Metema–Gallabat crossing",
+"lat": 12.958,
+"lon": 36.177,
+"precision": "Border crossing",
+"event_type": "Border closure",
+"actor_sector": "Unattributed",
+"actors": "Not stated",
+"summary": "Trackers reported an RSF incursion into Gedaref and the closure of the Metema–Gallabat crossing; neither Critical Threats nor Mereja could confirm it.",
+"fatalities": "n/a",
+"confidence": "Unverified",
+"source": "Critical Threats",
+"url": "https://www.criticalthreats.org/briefs/ethiopia-war-security-review/december-8-2026",
+"source2": "Mereja",
+"url2": "https://mereja.com/index/840106"
+},
+{
+"id": "E11",
+"date": "2026-12-06",
+"end_date": "2026-12-07",
+"region": "Tigray",
+"zone": "Eastern",
+"place": "Adigrat",
+"lat": 14.28,
+"lon": 39.46,
+"precision": "Town",
+"event_type": "Drone overflight",
+"actor_sector": "Security Forces",
+"actors": "Unattributed (presumed ENDF)",
+"summary": "Drones were seen flying over Adigrat towards Irob on 6 and 7 December.",
+"fatalities": "n/a",
+"confidence": "Reported",
+"source": "ACLED Ethiopia alerts",
+"url": "https://acleddata.com/ethiopia-alerts-archive",
+"source2": "",
+"url2": ""
+},
+{
+"id": "E22",
+"date": "2026-12-07",
+"end_date": "2026-12-08",
+"region": "Amhara",
+"zone": "West Gojjam",
+"place": "Gerchech / Mehal Genet (South Mecha)",
+"lat": 11.22,
+"lon": 37.1,
+"precision": "Town (approx.)",
+"event_type": "Territorial change",
+"actor_sector": "NSAG",
+"actors": "Fano (AFNM 102nd corps) vs ENDF",
+"summary": "Government troops reportedly left Gerchech overnight from 7 to 8 December, moving towards Merawi; Fano said it fully controls the town.",
+"fatalities": "None reported",
+"confidence": "Claimed",
+"source": "Mereja (citing Ethio Segenet Media)",
+"url": "https://mereja.com/index/840075",
+"source2": "",
+"url2": ""
+},
+{
+"id": "E21",
+"date": "2026-12-07",
+"end_date": "",
+"region": "Amhara",
+"zone": "North Shewa",
+"place": "Wegere (Menz Lalo Midir)",
+"lat": 10.45,
+"lon": 39.6,
+"precision": "Town (approx.)",
+"event_type": "Armed clash",
+"actor_sector": "NSAG",
+"actors": "Fano vs ENDF",
+"summary": "Fighting lasted all day as the army moved to retake Wegere, which it had left two months earlier, Wazema Radio reported.",
+"fatalities": "Not reported",
+"confidence": "Reported",
+"source": "Mereja (citing Wazema Radio)",
+"url": "https://mereja.com/index/840075",
+"source2": "",
+"url2": ""
+},
+{
+"id": "E15",
+"date": "2026-12-07",
+"end_date": "",
+"region": "Tigray",
+"zone": "Eastern",
+"place": "Between Asimba and Adigrat",
+"lat": 14.31,
+"lon": 39.57,
+"precision": "Area",
+"event_type": "Armed clash",
+"actor_sector": "NSAG",
+"actors": "TPLF/TDF vs ENDF",
+"summary": "ACLED reported clashes in the mountainous terrain between Asimba and Adigrat.",
+"fatalities": "Not reported",
+"confidence": "Reported",
+"source": "Critical Threats (citing ACLED)",
+"url": "https://www.criticalthreats.org/briefs/ethiopia-war-security-review/december-8-2026",
+"source2": "",
+"url2": ""
+},
+{
+"id": "E13",
+"date": "2026-12-07",
+"end_date": "",
+"region": "Tigray",
+"zone": "Eastern",
+"place": "Dawhan (Irob)",
+"lat": 14.4,
+"lon": 39.64,
+"precision": "Town",
+"event_type": "Drone strike",
+"actor_sector": "Security Forces",
+"actors": "ENDF",
+"summary": "An ENDF drone strike targeted a TDF Ural truck in Dawhan; damage unknown.",
+"fatalities": "None reported",
+"confidence": "Reported",
+"source": "ACLED Ethiopia alerts",
+"url": "https://acleddata.com/ethiopia-alerts-archive",
+"source2": "",
+"url2": ""
+},
+{
+"id": "E14",
+"date": "2026-12-07",
+"end_date": "",
+"region": "Tigray",
+"zone": "Eastern",
+"place": "Enda Mosa kebele (Irob)",
+"lat": 14.38,
+"lon": 39.58,
+"precision": "Kebele (approx.)",
+"event_type": "Armed clash",
+"actor_sector": "NSAG",
+"actors": "TDF vs ENDF",
+"summary": "The TDF and federal forces continued to clash in Enda Mosa kebele, Irob woreda.",
+"fatalities": "None reported",
+"confidence": "Reported",
+"source": "ACLED Ethiopia alerts",
+"url": "https://acleddata.com/ethiopia-alerts-archive",
+"source2": "",
+"url2": ""
+},
+{
+"id": "E16",
+"date": "2026-12-07",
+"end_date": "2026-12-08",
+"region": "Tigray",
+"zone": "North Western",
+"place": "Shire",
+"lat": 14.1,
+"lon": 38.28,
+"precision": "Town",
+"event_type": "Arrest / detention",
+"actor_sector": "Security Forces",
+"actors": "Federal police",
+"summary": "Federal police took Abune Petros, head of Tigray's Menbere Selama church, from Shire to Mekelle and flew him to Addis Ababa; a church official says he did not go willingly.",
+"fatalities": "n/a",
+"confidence": "Reported",
+"source": "Mereja (citing BBC Tigrinya, Wazema)",
+"url": "https://mereja.com/index/840120",
+"source2": "",
+"url2": ""
+},
+{
+"id": "E24",
+"date": "2026-12-08",
+"end_date": "",
+"region": "Amhara",
+"zone": "West Gondar",
+"place": "Metema border area",
+"lat": 12.93,
+"lon": 36.24,
+"precision": "Area",
+"event_type": "Troop movement",
+"actor_sector": "Security Forces",
+"actors": "ENDF; RSF (alleged)",
+"summary": "Kenya Axis, citing Ethio Focus News, said thousands of RSF fighters trained in Ethiopia crossed from Amhara into Gedaref and that Ethiopian tanks and armoured vehicles moved to the border. Unverified.",
+"fatalities": "n/a",
+"confidence": "Unverified",
+"source": "Mereja",
+"url": "https://mereja.com/index/840106",
+"source2": "",
+"url2": ""
+}
+];
+const GEO = {"type":"FeatureCollection","features":[{"type":"Feature","properties":{"name":"Benishangul-Gumuz","kind":"region"},"geometry":{"type":"MultiPolygon","coordinates":[[[[37.006,10.216],[36.872,10.243],[36.752,10.307],[36.634,10.254],[36.612,10.21],[36.538,10.223],[36.57,10.338],[36.502,10.336],[36.412,10.255],[36.325,10.133],[36.177,10.039],[36.128,10.051],[36.131,9.782],[36.119,9.68],[36.263,9.535],[36.23,9.328],[36.085,9.139],[36.031,9.229],[35.988,9.228],[35.927,9.335],[35.794,9.358],[35.759,9.488],[35.704,9.482],[35.518,9.695],[35.316,9.894],[35.258,9.934],[35.036,9.935],[35.003,10.016],[34.875,10.025],[34.902,9.962],[34.805,9.712],[34.693,9.592],[34.548,9.66],[34.465,9.639],[34.444,9.455],[34.4,9.275],[34.4,10.741],[34.437,10.795],[34.588,10.88],[34.751,10.744],[34.755,10.684],[34.838,10.729],[34.862,10.787],[34.95,10.87],[34.914,10.964],[34.98,11.155],[34.947,11.275],[35.074,11.549],[35.046,11.648],[35.048,11.771],[35.088,11.838],[35.216,11.896],[35.248,11.958],[35.313,11.846],[35.412,11.784],[35.544,11.806],[35.716,11.946],[35.766,12.038],[35.93,12.005],[36.036,11.902],[36.11,11.787],[36.132,11.69],[36.191,11.695],[36.312,11.801],[36.341,11.797],[36.341,11.643],[36.446,11.494],[36.406,11.438],[36.508,11.346],[36.461,11.231],[36.459,11.141],[36.489,11.078],[36.34,10.908],[36.312,10.823],[36.392,10.771],[36.328,10.624],[36.35,10.526],[36.392,10.469],[36.522,10.459],[36.555,10.379],[36.715,10.369],[37.046,10.302],[37.006,10.216]]],[[[36.411,9.34],[36.375,9.438],[36.392,9.492],[36.459,9.518],[36.497,9.473],[36.442,9.406],[36.411,9.34]]],[[[36.246,8.95],[36.29,8.997],[36.336,8.96],[36.296,8.935],[36.246,8.95]]],[[[36.229,8.966],[36.216,8.887],[36.245,8.787],[36.162,8.879],[36.122,8.844],[36.019,8.857],[36.041,9.024],[36.106,9.024],[36.229,8.966]]]]}},{"type":"Feature","properties":{"name":"Oromia","kind":"region"},"geometry":{"type":"Polygon","coordinates":[[[34.406,9.281],[34.444,9.455],[34.465,9.639],[34.548,9.66],[34.693,9.592],[34.805,9.712],[34.902,9.962],[34.875,10.025],[35.003,10.016],[35.036,9.935],[35.258,9.934],[35.316,9.894],[35.518,9.695],[35.704,9.482],[35.759,9.488],[35.794,9.358],[35.927,9.335],[35.988,9.228],[36.031,9.229],[36.085,9.139],[36.23,9.328],[36.263,9.535],[36.119,9.68],[36.131,9.782],[36.128,10.051],[36.177,10.039],[36.325,10.133],[36.412,10.255],[36.502,10.336],[36.57,10.338],[36.538,10.223],[36.612,10.21],[36.634,10.254],[36.752,10.307],[36.872,10.243],[37.006,10.216],[37.046,10.302],[37.181,10.261],[37.173,10.168],[37.21,10.11],[37.298,10.084],[37.315,10.022],[37.368,10.062],[37.545,9.997],[37.609,9.912],[37.703,9.843],[37.796,9.86],[37.891,9.926],[38.183,10.052],[38.247,10.117],[38.396,10.131],[38.434,10.161],[38.497,10.371],[38.732,10.383],[38.848,10.363],[38.863,10.312],[38.821,10.112],[38.742,10.062],[38.664,10.062],[38.685,10.012],[38.796,9.941],[38.807,9.834],[38.858,9.748],[38.922,9.718],[39.104,9.681],[39.22,9.631],[39.336,9.456],[39.425,9.444],[39.509,9.339],[39.383,9.305],[39.258,9.3],[39.297,9.175],[39.372,9.15],[39.362,9.088],[39.276,8.949],[39.279,8.856],[39.325,8.781],[39.415,8.83],[39.543,8.761],[39.727,8.851],[39.769,8.9],[39.767,9.104],[39.81,9.139],[39.918,9.119],[39.95,9.005],[40.026,8.998],[40.038,8.842],[40.156,8.968],[40.236,9.006],[40.26,9.09],[40.405,9.277],[40.528,9.382],[40.695,9.445],[40.867,9.458],[40.911,9.395],[40.798,9.395],[40.846,9.307],[41.011,9.359],[41.2,9.478],[41.2,8.6],[34.4,8.6],[34.406,9.281]],[[38.711,9.081],[38.655,8.997],[38.687,8.924],[38.816,8.833],[38.876,8.891],[38.858,8.946],[38.908,8.985],[38.876,9.077],[38.711,9.081]],[[36.497,9.473],[36.459,9.518],[36.392,9.492],[36.375,9.438],[36.411,9.34],[36.442,9.406],[36.497,9.473]],[[36.336,8.96],[36.29,8.997],[36.246,8.95],[36.296,8.935],[36.336,8.96]],[[36.041,9.024],[36.019,8.857],[36.122,8.844],[36.162,8.879],[36.245,8.787],[36.216,8.887],[36.229,8.966],[36.106,9.024],[36.041,9.024]]]}},{"type":"Feature","properties":{"name":"Tigray","kind":"region"},"geometry":{"type":"Polygon","coordinates":[[[36.458,13.819],[36.437,13.992],[36.527,14.263],[36.566,14.293],[36.748,14.332],[36.947,14.304],[37.005,14.264],[37.073,14.285],[37.121,14.42],[37.294,14.458],[37.394,14.351],[37.398,14.302],[37.565,14.117],[37.891,14.88],[38.007,14.724],[38.114,14.682],[38.229,14.679],[38.325,14.504],[38.427,14.418],[38.607,14.436],[38.866,14.494],[38.994,14.585],[38.997,14.639],[39.075,14.638],[39.158,14.56],[39.208,14.44],[39.269,14.486],[39.367,14.483],[39.489,14.524],[39.516,14.568],[39.599,14.511],[39.767,14.505],[39.911,14.423],[40.0,14.455],[39.964,14.368],[39.804,14.386],[39.675,14.334],[39.766,14.282],[39.697,14.159],[39.761,14.145],[39.724,14.101],[39.792,14.062],[39.82,13.931],[39.798,13.735],[39.828,13.614],[39.794,13.554],[39.756,13.572],[39.724,13.481],[39.742,13.366],[39.721,13.265],[39.773,13.194],[39.803,13.07],[39.766,13.039],[39.754,12.894],[39.844,12.85],[39.892,12.761],[39.876,12.668],[39.804,12.566],[39.788,12.474],[39.806,12.361],[39.779,12.325],[39.629,12.303],[39.539,12.251],[39.533,12.328],[39.408,12.333],[39.373,12.3],[39.272,12.312],[39.191,12.666],[39.264,12.798],[39.233,12.997],[39.205,13.023],[39.097,13.004],[39.014,13.015],[38.995,13.127],[38.746,13.376],[38.705,13.393],[38.675,13.491],[38.605,13.498],[38.461,13.463],[38.486,13.537],[38.463,13.588],[38.38,13.525],[38.281,13.513],[38.136,13.525],[38.059,13.469],[37.892,13.539],[37.782,13.566],[37.718,13.548],[37.654,13.431],[37.486,13.361],[37.299,13.37],[37.193,13.431],[37.053,13.372],[36.915,13.389],[36.706,13.558],[36.525,13.615],[36.44,13.777],[36.458,13.819]]]}},{"type":"Feature","properties":{"name":"Afar","kind":"region"},"geometry":{"type":"Polygon","coordinates":[[[41.093,10.699],[41.087,10.591],[40.944,10.047],[41.007,9.929],[40.826,9.76],[40.737,9.624],[40.695,9.445],[40.528,9.382],[40.405,9.277],[40.26,9.09],[40.236,9.006],[40.156,8.968],[40.038,8.842],[40.026,8.998],[39.95,9.005],[39.918,9.119],[39.81,9.139],[39.894,9.268],[39.895,9.315],[39.797,9.393],[39.869,9.46],[39.892,9.607],[39.852,9.741],[40.015,9.728],[40.012,9.804],[40.078,9.897],[40.077,9.979],[40.005,10.027],[40.017,10.103],[40.124,10.098],[40.121,10.203],[40.178,10.495],[40.157,10.675],[40.116,10.74],[40.162,10.86],[40.129,10.941],[40.197,11.057],[40.189,11.158],[40.132,11.282],[40.068,11.352],[40.053,11.49],[39.979,11.664],[39.883,11.775],[39.883,11.92],[39.833,11.982],[39.826,12.055],[39.769,12.214],[39.779,12.325],[39.806,12.361],[39.788,12.474],[39.804,12.566],[39.876,12.668],[39.892,12.761],[39.844,12.85],[39.754,12.894],[39.766,13.039],[39.803,13.07],[39.773,13.194],[39.721,13.265],[39.742,13.366],[39.724,13.481],[39.756,13.572],[39.794,13.554],[39.828,13.614],[39.798,13.735],[39.82,13.931],[39.792,14.062],[39.724,14.101],[39.761,14.145],[39.697,14.159],[39.766,14.282],[39.675,14.334],[39.804,14.386],[39.964,14.368],[40.0,14.455],[40.105,14.465],[40.278,14.405],[40.421,14.273],[40.586,14.195],[40.705,14.173],[40.833,14.106],[41.043,13.873],[41.2,13.608],[41.2,10.811],[41.093,10.699]]]}},{"type":"Feature","properties":{"name":"Amhara","kind":"region"},"geometry":{"type":"Polygon","coordinates":[[[39.769,12.214],[39.826,12.055],[39.833,11.982],[39.883,11.92],[39.883,11.775],[39.979,11.664],[40.053,11.49],[40.068,11.352],[40.132,11.282],[40.189,11.158],[40.197,11.057],[40.129,10.941],[40.162,10.86],[40.116,10.74],[40.157,10.675],[40.178,10.495],[40.121,10.203],[40.124,10.098],[40.017,10.103],[40.005,10.027],[40.077,9.979],[40.078,9.897],[40.012,9.804],[40.015,9.728],[39.852,9.741],[39.892,9.607],[39.869,9.46],[39.797,9.393],[39.895,9.315],[39.894,9.268],[39.81,9.139],[39.767,9.104],[39.769,8.9],[39.727,8.851],[39.543,8.761],[39.415,8.83],[39.325,8.781],[39.279,8.856],[39.276,8.949],[39.362,9.088],[39.372,9.15],[39.297,9.175],[39.258,9.3],[39.383,9.305],[39.509,9.339],[39.425,9.444],[39.336,9.456],[39.22,9.631],[39.104,9.681],[38.922,9.718],[38.858,9.748],[38.807,9.834],[38.796,9.941],[38.685,10.012],[38.664,10.062],[38.742,10.062],[38.821,10.112],[38.863,10.312],[38.848,10.363],[38.732,10.383],[38.497,10.371],[38.434,10.161],[38.396,10.131],[38.247,10.117],[38.183,10.052],[37.891,9.926],[37.796,9.86],[37.703,9.843],[37.609,9.912],[37.545,9.997],[37.368,10.062],[37.315,10.022],[37.298,10.084],[37.21,10.11],[37.173,10.168],[37.181,10.261],[37.046,10.302],[36.715,10.369],[36.555,10.379],[36.522,10.459],[36.392,10.469],[36.35,10.526],[36.328,10.624],[36.392,10.771],[36.312,10.823],[36.34,10.908],[36.489,11.078],[36.459,11.141],[36.461,11.231],[36.508,11.346],[36.406,11.438],[36.446,11.494],[36.341,11.643],[36.341,11.797],[36.312,11.801],[36.191,11.695],[36.132,11.69],[36.11,11.787],[36.036,11.902],[35.93,12.005],[35.766,12.038],[35.716,11.946],[35.544,11.806],[35.412,11.784],[35.313,11.846],[35.248,11.958],[35.318,12.024],[35.354,12.146],[35.413,12.199],[35.429,12.267],[35.617,12.575],[35.728,12.675],[36.03,12.717],[36.099,12.695],[36.144,12.832],[36.114,12.934],[36.233,13.362],[36.382,13.57],[36.44,13.777],[36.525,13.615],[36.706,13.558],[36.915,13.389],[37.053,13.372],[37.193,13.431],[37.299,13.37],[37.486,13.361],[37.654,13.431],[37.718,13.548],[37.782,13.566],[37.892,13.539],[38.059,13.469],[38.136,13.525],[38.281,13.513],[38.38,13.525],[38.463,13.588],[38.486,13.537],[38.461,13.463],[38.605,13.498],[38.675,13.491],[38.705,13.393],[38.746,13.376],[38.995,13.127],[39.014,13.015],[39.097,13.004],[39.205,13.023],[39.233,12.997],[39.264,12.798],[39.191,12.666],[39.272,12.312],[39.373,12.3],[39.408,12.333],[39.533,12.328],[39.539,12.251],[39.629,12.303],[39.779,12.325],[39.769,12.214]]]}},{"type":"Feature","properties":{"name":"Sudan","kind":"country"},"geometry":{"type":"Polygon","coordinates":[[[36.567,15.363],[36.521,15.25],[36.427,15.132],[36.524,14.257],[36.445,13.988],[36.449,13.842],[36.391,13.627],[36.348,13.526],[36.272,13.406],[36.211,13.271],[36.161,13.094],[36.125,12.757],[36.107,12.727],[35.822,12.686],[35.732,12.661],[35.671,12.623],[35.595,12.538],[35.253,11.956],[35.113,11.816],[35.084,11.748],[35.009,11.42],[34.962,11.276],[34.969,11.161],[34.926,10.962],[34.933,10.865],[34.818,10.759],[34.771,10.746],[34.573,10.88],[34.433,10.788],[34.4,10.741],[34.4,15.5],[36.609,15.5],[36.567,15.363]]]}},{"type":"Feature","properties":{"name":"Ethiopia","kind":"country"},"geometry":{"type":"Polygon","coordinates":[[[34.433,10.788],[34.573,10.88],[34.771,10.746],[34.818,10.759],[34.933,10.865],[34.926,10.962],[34.969,11.161],[34.962,11.276],[35.009,11.42],[35.084,11.748],[35.113,11.816],[35.253,11.956],[35.595,12.538],[35.671,12.623],[35.732,12.661],[35.822,12.686],[36.107,12.727],[36.125,12.757],[36.161,13.094],[36.211,13.271],[36.272,13.406],[36.348,13.526],[36.391,13.627],[36.449,13.842],[36.445,13.988],[36.524,14.257],[36.679,14.307],[36.812,14.316],[36.942,14.281],[37.025,14.272],[37.064,14.29],[37.1,14.335],[37.133,14.406],[37.187,14.446],[37.259,14.455],[37.352,14.373],[37.507,14.156],[37.547,14.144],[37.572,14.149],[37.885,14.852],[37.943,14.81],[38.004,14.738],[38.069,14.703],[38.177,14.679],[38.22,14.649],[38.378,14.47],[38.432,14.429],[38.504,14.425],[38.814,14.482],[38.997,14.587],[39.023,14.628],[39.073,14.628],[39.134,14.581],[39.199,14.479],[39.271,14.47],[39.53,14.536],[39.699,14.5],[39.757,14.5],[39.894,14.441],[40.063,14.46],[40.142,14.456],[40.221,14.43],[40.524,14.225],[40.769,14.144],[40.819,14.111],[40.938,13.982],[41.121,13.736],[41.2,13.659],[41.2,8.6],[34.4,8.6],[34.4,10.741],[34.433,10.788]]]}},{"type":"Feature","properties":{"name":"Eritrea","kind":"country"},"geometry":{"type":"Polygon","coordinates":[[[36.524,14.257],[36.427,15.132],[36.521,15.25],[36.567,15.363],[36.609,15.5],[39.597,15.5],[39.631,15.453],[39.721,15.213],[39.786,15.125],[39.818,15.201],[39.815,15.244],[39.789,15.319],[39.815,15.413],[39.865,15.47],[39.977,15.394],[40.041,15.335],[40.059,15.217],[40.085,15.152],[40.203,15.014],[40.304,14.974],[40.437,14.963],[40.545,14.934],[40.635,14.883],[40.801,14.743],[41.175,14.62],[41.2,14.589],[41.2,13.659],[41.121,13.736],[40.938,13.982],[40.819,14.111],[40.769,14.144],[40.524,14.225],[40.221,14.43],[40.142,14.456],[40.063,14.46],[39.894,14.441],[39.757,14.5],[39.699,14.5],[39.53,14.536],[39.271,14.47],[39.199,14.479],[39.134,14.581],[39.073,14.628],[39.023,14.628],[38.997,14.587],[38.814,14.482],[38.504,14.425],[38.432,14.429],[38.378,14.47],[38.22,14.649],[38.177,14.679],[38.069,14.703],[38.004,14.738],[37.943,14.81],[37.885,14.852],[37.572,14.149],[37.547,14.144],[37.507,14.156],[37.352,14.373],[37.259,14.455],[37.187,14.446],[37.133,14.406],[37.1,14.335],[37.064,14.29],[37.025,14.272],[36.942,14.281],[36.812,14.316],[36.679,14.307],[36.524,14.257]]]}}]};
+const css = (n) => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const ONE = (r) => r.confidence === "Claimed" || r.confidence === "Unverified";
+const isHttp = (u) => typeof u === "string" && /^https?:\/\//.test(u);
+const IROB = /Irob|Dawhan|Alitena|Asimba/;
+const span = (r) => { const a = +r.date.slice(8); return r.end_date ? `${a}–${+r.end_date.slice(8)} Dec` : `${a} Dec`; };
+const DY = [
+  ["gov", "ENDF–TDF clashes and TDF moves", "--c-gov"],
+  ["strike", "ENDF drone strikes and shelling", "--c-strike"],
+  ["fano", "Fano–ENDF fighting", "--c-fano"],
+  ["rsf", "Alleged RSF activity in Amhara", "--c-rsf"],
+  ["unk", "Unattributed strikes, arrests", "--c-unk"],
+];
+const DYN = Object.fromEntries(DY.map(([k, n]) => [k, n]));
+const DYC = () => Object.fromEntries(DY.map(([k, , v]) => [k, css(v)]));
+INCIDENTS.forEach((r) => {
+  const t = r.event_type, a = r.actors;
+  r.dyad = r.region === "Tigray"
+    ? (r.actor_sector === "Security Forces" && /Drone|Shelling/.test(t) ? "strike" : /Arrest/.test(t) ? "unk" : "gov")
+    : (/disputed/i.test(a) ? "unk" : /RSF/.test(a) || /Border closure/.test(t) ? "rsf" : /Fano/.test(a) ? "fano" : "unk");
+  r.front = IROB.test(r.place) || /Adigrat|Zalambessa/.test(r.place) ? "Irob and Adigrat (E. Tigray)"
+    : r.region === "Tigray" ? (r.zone === "North Western" ? "North-western Tigray" : "Central Tigray")
+    : /Gondar/.test(r.zone) ? "Gondar–Metema corridor" : /Gojjam|Awi|Bahir/.test(r.zone) ? "Bahir Dar, Gojjam and Awi" : "North Shewa";
+});
+const TOWNS = [["Mekelle",39.475,13.497],["Adigrat",39.462,14.277],["Shire",38.28,14.1],["Axum",38.72,14.12],["Gondar",37.47,12.6],["Bahir Dar",37.39,11.59],["Metema",36.16,12.96],["Dessie",39.63,11.13],["Debre Birhan",39.53,9.68]];
+
+function tipFor(box) {
+  const t = document.createElement("div"); t.className = "tip"; t.hidden = true;
+  return {
+    show(ev, r) {
+      t.replaceChildren();
+      const h = document.createElement("div"); h.className = "h"; h.textContent = `${span(r)} · ${r.region}, ${r.zone}`;
+      const ti = document.createElement("div"); ti.className = "t"; ti.textContent = r.place;
+      const ty = document.createElement("div"); ty.textContent = `${r.event_type} · ${DYN[r.dyad]}`;
+      const w = document.createElement("div"); const wb = document.createElement("b"); wb.textContent = "Who: "; w.append(wb, r.actors);
+      const c = document.createElement("div"); const cb = document.createElement("b"); cb.textContent = "Reliability: "; c.append(cb, ONE(r) ? `${r.confidence} (one-sided)` : r.confidence);
+      const x = document.createElement("div"); x.className = "x"; x.textContent = r.summary;
+      const s = document.createElement("div"); s.className = "src"; s.textContent = "Source: " + r.source + (r.source2 ? "; " + r.source2 : "");
+      t.append(h, ti, ty, w, c, x, s);
+      if (!t.isConnected) box.appendChild(t); t.hidden = false;
+      const b = box.getBoundingClientRect(); let px = ev.clientX - b.left + 12, py = ev.clientY - b.top + 12;
+      if (px + t.offsetWidth > b.width) px = ev.clientX - b.left - t.offsetWidth - 12;
+      if (py + t.offsetHeight > b.height) py = Math.max(0, ev.clientY - b.top - t.offsetHeight - 12);
+      t.style.left = Math.max(0, px) + "px"; t.style.top = py + "px";
+    },
+    hide() { t.hidden = true; },
+  };
+}
+const svgIn = (box, W, H, label) => { box.querySelectorAll("svg").forEach(s => s.remove()); return d3.select(box).insert("svg", ":first-child").attr("viewBox", `0 0 ${W} ${H}`).attr("role", "img").attr("aria-label", label); };
+const n = (f) => INCIDENTS.filter(f).length;
+
+function drawHead() {
+  const d = document.getElementById("dek"); d.replaceChildren();
+  const b = (t) => { const e = document.createElement("b"); e.textContent = t; return e; };
+  d.append(b(String(INCIDENTS.length)), " conflict events recorded in Tigray and Amhara, ", b(String(n(r => r.region === "Tigray"))), " of them in Tigray. Irob woreda on the Eritrean border accounted for ",
+    b(String(n(r => IROB.test(r.place)))), ", under federal drone strikes and artillery. ", b(String(n(ONE))), " events rest on one side's word or could not be verified, including all reports of RSF fighters in north-west Amhara.");
+  const C = document.getElementById("cards"); C.replaceChildren();
+  const irob = n(r => IROB.test(r.place));
+  const F = [
+    ["Events recorded", INCIDENTS.length, `${n(r => r.region === "Tigray")} Tigray · ${n(r => r.region === "Amhara")} Amhara`],
+    ["In Irob woreda, on the Eritrean border", irob, `${Math.round(irob / INCIDENTS.length * 100)}% of all events`, "hot", irob / INCIDENTS.length],
+    ["Drone strikes and shelling", n(r => /Drone strike|Shelling/.test(r.event_type)), `plus ${n(r => /overflight/.test(r.event_type))} reported drone overflights`],
+    ["Clashes and ambushes", n(r => /Armed clash|Ambush/.test(r.event_type)), `${n(r => /Armed clash|Ambush/.test(r.event_type) && r.region === "Amhara")} involving Fano in Amhara`],
+    ["Reports of RSF in Amhara", n(r => r.dyad === "rsf"), "AFNM statements and tracker posts; none verified", "warn"],
+    ["One-sided or unverified", n(ONE), `${n(r => !ONE(r))} others reported by monitors or media`, "warn"],
+  ];
+  F.forEach(([k, v, note, cls, frac]) => {
+    const c = document.createElement("div"); c.className = "card" + (cls ? " " + cls : "");
+    const a = document.createElement("div"); a.className = "k"; a.textContent = k;
+    const vv = document.createElement("div"); vv.className = "v"; vv.textContent = v;
+    if (k === "In Irob woreda, on the Eritrean border") { const s = document.createElement("small"); s.textContent = ` / ${INCIDENTS.length}`; vv.appendChild(s); }
+    const dd = document.createElement("div"); dd.className = "d"; dd.textContent = note;
+    c.append(a, vv, dd);
+    if (frac) { const bar = document.createElement("div"); bar.className = "bar"; bar.style.width = (frac * 100) + "%"; c.appendChild(bar); }
+    C.appendChild(c);
+  });
+  const L = document.getElementById("legend"); L.replaceChildren(); const col = DYC();
+  DY.forEach(([k, nm]) => { const s = document.createElement("span"); const i = document.createElement("i"); i.style.background = col[k]; s.append(i, nm); L.appendChild(s); });
+  const s2 = document.createElement("span"); const i2 = document.createElement("i"); i2.className = "ring"; s2.append(i2, "One-sided claim"); L.appendChild(s2);
+}
+
+let VIEW = "all", MAPSEL = null;
+const ACOL = { "NSAG": "#d0283e", "Security Forces": "#1f6b3d", "Unattributed": "#7c828d" };
+const PIN = "M0,0 C-1.3,-4 -5.5,-6.5 -5.5,-10.5 A5.5,5.5 0 1 1 5.5,-10.5 C5.5,-6.5 1.3,-4 0,0 Z";
+const mapBox = document.getElementById("map");
+function drawViews() {
+  const V = document.getElementById("views"); V.replaceChildren();
+  [["all", "Both"], ["Tigray", "Tigray"], ["Amhara", "Amhara"], ["Irob", "Irob close-up"]].forEach(([k, nm]) => {
+    const b = document.createElement("button"); b.type = "button"; b.textContent = nm; b.setAttribute("aria-pressed", VIEW === k);
+    b.onclick = () => { VIEW = k; MAPSEL = null; drawViews(); drawMap(); }; V.appendChild(b);
+  });
+}
+function drawMap() {
+  mapBox.querySelectorAll("svg,.mtip").forEach(e => e.remove());
+  const W = Math.max(300, mapBox.clientWidth);
+  const side = document.getElementById("sidecol"), col = document.getElementById("mapcol");
+  const stacked = side.getBoundingClientRect().top > col.getBoundingClientRect().top + 40;
+  const nt = col.querySelector(".note"), others = document.getElementById("views").offsetHeight + 8 + (nt ? nt.offsetHeight + 6 : 0) + 2;
+  const H = stacked ? Math.round(Math.min(620, Math.max(380, W * 0.82))) : Math.round(Math.max(380, side.offsetHeight - others));
+  const svg = d3.select(mapBox).insert("svg", ":first-child").attr("viewBox", `0 0 ${W} ${H}`).attr("role", "img").attr("aria-label", "Map of conflict events in Tigray and Amhara, 4 to 11 December 2026");
+  const feats = GEO.features, regs = feats.filter(f => f.properties.kind === "region");
+  const isFocus = (f) => VIEW === "all" ? /Tigray|Amhara/.test(f.properties.name) : VIEW === "Irob" ? false : f.properties.name === VIEW;
+  const focus = VIEW === "Irob" ? { type: "MultiPoint", coordinates: [[39.3, 14.2], [39.72, 14.58]] } : { type: "FeatureCollection", features: regs.filter(isFocus) };
+  const proj = d3.geoMercator().fitExtent([[24, 30], [W - 24, H - 24]], focus), path = d3.geoPath(proj);
+  svg.append("rect").attr("width", W).attr("height", H).attr("fill", css("--sea"));
+  feats.filter(f => f.properties.kind === "country").forEach(f => svg.append("path").attr("d", path(f)).attr("fill", css("--sheet")));
+  if (VIEW !== "Irob") regs.slice().sort((a, b) => isFocus(a) - isFocus(b)).forEach(f => svg.append("path").attr("d", path(f)).attr("fill", isFocus(f) ? css("--focus") : css("--sheet")).attr("stroke", css("--ink-3")).attr("stroke-width", .8));
+  feats.filter(f => f.properties.kind === "country" && f.properties.name !== "Ethiopia").forEach(f => svg.append("path").attr("d", path(f)).attr("fill", css("--land-out")).attr("stroke", css("--ink-2")).attr("stroke-width", 1.1).attr("stroke-dasharray", "4 3"));
+  const eth = feats.find(f => f.properties.name === "Ethiopia"); if (eth) svg.append("path").attr("d", path(eth)).attr("fill", "none").attr("stroke", css("--ink-2")).attr("stroke-width", 1).attr("opacity", .6);
+  const inB = ([x, y], pad = 30) => x > pad && x < W - pad && y > 14 && y < H - 8;
+  const countries = VIEW === "Irob" ? [["ERITREA", 39.52, 14.565]] : [["ERITREA", 38.7, 15.15], ["SUDAN", 35.35, 13.6], ["AFAR", 40.55, 12.4], ["OROMIA", 37.6, 9.05]];
+  countries.forEach(([t, lo, la]) => { const p = proj([lo, la]); if (inB(p)) svg.append("text").attr("x", p[0]).attr("y", p[1]).attr("text-anchor", "middle").attr("font-size", 10).attr("letter-spacing", ".18em").attr("fill", css("--ink-3")).text(t); });
+  (VIEW === "Irob" ? [["Irob", 39.6, 14.33]] : [["Tigray", 38.75, 13.55], ["Amhara", 38.25, 11.0]]).forEach(([t, lo, la]) => { const p = proj([lo, la]); if (inB(p) && (VIEW === "all" || VIEW === "Irob" || VIEW === t)) svg.append("text").attr("x", p[0]).attr("y", p[1]).attr("text-anchor", "middle").attr("font-size", 15).attr("font-style", "italic").attr("font-family", "Georgia,serif").attr("fill", css("--ink-3")).text(t); });
+  const towns = VIEW === "Irob" ? [["Adigrat", 39.462, 14.277], ["Zalambessa", 39.393, 14.47], ["Dawhan", 39.625, 14.415], ["Alitena", 39.52, 14.45]]
+    : [["Mekelle", 39.475, 13.497], ["Gondar", 37.47, 12.6], ["Bahir Dar", 37.39, 11.59], ["Adigrat", 39.46, 14.28], ["Shire", 38.28, 14.1], ["Dessie", 39.63, 11.13], ["Metema", 36.16, 12.96], ["Debre Birhan", 39.53, 9.68]];
+  towns.forEach(([t, lo, la]) => { const [x, y] = proj([lo, la]); if (!inB([x, y], 10)) return; svg.append("circle").attr("cx", x).attr("cy", y).attr("r", 2.2).attr("fill", css("--ink-3")); svg.append("text").attr("x", x + 5).attr("y", y + 11).attr("font-size", 10.5).attr("fill", css("--ink-2")).attr("paint-order", "stroke").attr("stroke", css("--sheet")).attr("stroke-width", 3).text(t); });
+  const rows = INCIDENTS.filter(r => VIEW === "all" || (VIEW === "Irob" ? /Irob|Dawhan|Alitena|Asimba|Adigrat|Zalambessa/.test(r.place) : r.region === VIEW));
+  const pts = rows.map(r => { const [x, y] = proj([+r.lon, +r.lat]); return { r, x, y }; });
+  pts.forEach((p, i) => { let k = 0; for (let j = 0; j < i; j++) if (Math.hypot(pts[j].x - p.x, pts[j].y - p.y) < 10) k++; if (k) { const a = k * 2.4, rr = 9 + 3 * k; p.x += Math.cos(a) * rr; p.y += Math.sin(a) * rr; } });
+  const FOREIGN = feats.filter(f => f.properties.kind === "country" && f.properties.name !== "Ethiopia");
+  const abroad = (p) => FOREIGN.find(f => d3.geoContains(f, proj.invert([p.x, p.y])));
+  pts.forEach(p => { for (let k = 0; k < 14; k++) { const f = abroad(p); if (!f) break; if (f.properties.name === "Eritrea") p.y += 6; else p.x += 6; } });
+  pts.sort((a, b) => a.y - b.y);
+  const tip = document.createElement("div"); tip.className = "tip mtip"; tip.hidden = true; tip.style.pointerEvents = "auto"; mapBox.appendChild(tip);
+  const show = (p) => {
+    const r = p.r, one = ONE(r); tip.replaceChildren();
+    const h = document.createElement("div"); h.className = "h"; h.textContent = `${span(r)} · ${r.region}, ${r.zone}`;
+    const t = document.createElement("div"); t.className = "t"; t.textContent = r.place;
+    const ty = document.createElement("div"); ty.textContent = r.event_type;
+    const cf = document.createElement("span"); cf.className = "conf " + (one ? "x" : "r"); cf.textContent = one ? r.confidence + " · one-sided" : r.confidence;
+    const x = document.createElement("div"); x.className = "x"; x.textContent = r.summary;
+    const w = document.createElement("div"); const wb = document.createElement("b"); wb.textContent = "Actors: "; w.append(wb, r.actors);
+    const f = document.createElement("div"); const fb = document.createElement("b"); fb.textContent = "Fatalities: "; f.append(fb, r.fatalities + " · location: " + r.precision);
+    const s = document.createElement("div"); s.className = "src"; s.append("Source: ");
+    [[r.source, r.url], [r.source2, r.url2]].filter(z => z[0]).forEach((z, i) => { if (i) s.append("; "); if (isHttp(z[1])) { const a = document.createElement("a"); a.href = z[1]; a.target = "_blank"; a.rel = "noopener"; a.textContent = z[0]; a.style.color = "var(--blue)"; s.appendChild(a); } else s.append(z[0]); });
+    tip.append(h, t, ty, cf, x, w, f, s); tip.hidden = false;
+    const tw = tip.offsetWidth, th = tip.offsetHeight; let left = p.x + 14, top = p.y - th / 2 - 8;
+    if (left + tw > W - 8) left = p.x - tw - 14;
+    tip.style.left = Math.max(8, Math.min(left, W - tw - 8)) + "px"; tip.style.top = Math.max(8, Math.min(top, H - th - 8)) + "px";
+  };
+  const g = svg.append("g").selectAll("g").data(pts).join("g").attr("class", p => "pin" + (ONE(p.r) ? " claim" : ""))
+    .attr("transform", p => `translate(${p.x},${p.y})`).attr("tabindex", 0).attr("role", "button")
+    .attr("aria-label", p => `${p.r.place}, ${span(p.r)}: ${p.r.event_type}${ONE(p.r) ? " (one-sided claim)" : ""}`);
+  const C = (p) => ACOL[p.r.actor_sector] || ACOL.Unattributed;
+  g.append("path").attr("d", PIN).attr("fill", p => ONE(p.r) ? css("--sheet") : C(p)).attr("stroke", p => ONE(p.r) ? C(p) : "#fff")
+    .attr("stroke-width", p => ONE(p.r) ? 1.9 : 1.2).attr("stroke-dasharray", p => ONE(p.r) ? "3 1.6" : null);
+  g.append("circle").attr("cy", -10.5).attr("r", 1.9).attr("fill", p => ONE(p.r) ? C(p) : "#fff");
+  const pick = (ev, p) => { ev.stopPropagation(); MAPSEL = p.r.id; g.classed("on", q => q === p); show(p); };
+  g.on("mouseenter", pick).on("click", pick).on("focus", pick);
+  svg.on("click", () => { tip.hidden = true; g.classed("on", false); });
+  if (!rows.length) svg.append("text").attr("x", W / 2).attr("y", H / 2).attr("text-anchor", "middle").attr("fill", css("--ink-3")).text("No events in this view");
+}
+
+const dyBox = document.getElementById("dyads"), dyTip = tipFor(dyBox);
+function drawDyads() {
+  const col = DYC(); const rows = DY.map(([k, nm]) => { const a = INCIDENTS.filter(r => r.dyad === k); return { k, nm, inc: a.length, one: a.filter(ONE).length, a }; });
+  const W = Math.max(280, dyBox.clientWidth), rh = 34, H = rows.length * rh;
+  const svg = svgIn(dyBox, W, H, "Events by who fought whom");
+  const mx = d3.max(rows, r => r.inc), bw = W * 0.56, u = bw / mx;
+  rows.forEach((r, i) => {
+    const y = i * rh;
+    svg.append("text").attr("x", 0).attr("y", y + 11).attr("font-size", 11.5).attr("fill", css("--ink")).text(r.nm);
+    const gg = svg.append("g").attr("transform", `translate(0,${y + 17})`);
+    r.a.slice().sort((p, q) => ONE(p) - ONE(q)).forEach((e, j) => gg.append("rect").attr("x", j * u + (ONE(e) ? .8 : 0)).attr("y", ONE(e) ? .8 : 0).attr("width", Math.max(2, u - 2 - (ONE(e) ? 1.6 : 0))).attr("height", ONE(e) ? 8.4 : 10).attr("rx", 2)
+      .attr("fill", ONE(e) ? css("--sheet") : col[r.k]).attr("stroke", col[r.k]).attr("stroke-width", ONE(e) ? 1.6 : 0)
+      .on("mousemove", ev => dyTip.show(ev, e)).on("mouseleave", dyTip.hide).style("cursor", "pointer"));
+    gg.append("text").attr("x", r.inc * u + 6).attr("y", 5).attr("dy", ".35em").attr("font-size", 11).attr("fill", css("--ink-2")).text(`${r.inc}${r.one ? ` · ${r.one} one-sided` : ""}`);
+  });
+}
+
+function drawFronts() {
+  const box = document.getElementById("fronts");
+  const rows = d3.rollups(INCIDENTS, v => ({ s: v.filter(r => !ONE(r)).length, o: v.filter(ONE).length }), r => r.front).sort((a, b) => (b[1].s + b[1].o) - (a[1].s + a[1].o));
+  const W = Math.max(280, box.clientWidth), rh = 20, H = rows.length * rh + 4;
+  const svg = svgIn(box, W, H, "Events by front");
+  const pr = svg.append("text").attr("font-size", 10.5); const lw = Math.min(W * .62, d3.max(rows, r => pr.text(r[0]).node().getComputedTextLength()) + 12); pr.remove();
+  const x = d3.scaleLinear([0, d3.max(rows, r => r[1].s + r[1].o)], [0, W - lw - 28]);
+  rows.forEach(([fr, v], i) => {
+    const y = i * rh;
+    svg.append("text").attr("x", 0).attr("y", y + 8).attr("dy", ".35em").attr("font-size", 10.5).attr("fill", css("--ink")).text(fr);
+    svg.append("rect").attr("x", lw).attr("y", y + 2).attr("width", x(v.s)).attr("height", 12).attr("fill", css("--blue"));
+    svg.append("rect").attr("x", lw + x(v.s)).attr("y", y + 2.75).attr("width", Math.max(0, x(v.o) - 1)).attr("height", 10.5).attr("fill", "none").attr("stroke", css("--red")).attr("stroke-width", 1.5).attr("stroke-dasharray", "3 1.5");
+    svg.append("text").attr("x", lw + x(v.s + v.o) + 5).attr("y", y + 8).attr("dy", ".35em").attr("font-size", 10.5).attr("fill", css("--ink-2")).text(v.s + v.o);
+  });
+}
+
+function drawTypes() {
+  const box = document.getElementById("types");
+  const rows = d3.rollups(INCIDENTS, v => ({ s: v.filter(r => !ONE(r)).length, o: v.filter(ONE).length }), r => r.event_type).sort((a, b) => (b[1].s + b[1].o) - (a[1].s + a[1].o) || a[0].localeCompare(b[0]));
+  const W = Math.max(280, box.clientWidth), rh = 20, H = rows.length * rh + 4;
+  const svg = svgIn(box, W, H, "Events by kind");
+  const pr = svg.append("text").attr("font-size", 10.5); const lw = Math.min(W * .62, d3.max(rows, r => pr.text(r[0]).node().getComputedTextLength()) + 12); pr.remove();
+  const x = d3.scaleLinear([0, d3.max(rows, r => r[1].s + r[1].o)], [0, W - lw - 28]);
+  rows.forEach(([t, v], i) => {
+    const y = i * rh;
+    svg.append("text").attr("x", 0).attr("y", y + 8).attr("dy", ".35em").attr("font-size", 10.5).attr("fill", css("--ink")).text(t);
+    svg.append("rect").attr("x", lw).attr("y", y + 2).attr("width", x(v.s)).attr("height", 12).attr("fill", css("--blue"));
+    if (v.o) svg.append("rect").attr("x", lw + x(v.s)).attr("y", y + 2.75).attr("width", Math.max(0, x(v.o) - 1)).attr("height", 10.5).attr("fill", "none").attr("stroke", css("--red")).attr("stroke-width", 1.5).attr("stroke-dasharray", "3 1.5");
+    svg.append("text").attr("x", lw + x(v.s + v.o) + 5).attr("y", y + 8).attr("dy", ".35em").attr("font-size", 10.5).attr("fill", css("--ink-2")).text(v.s + v.o);
+  });
+}
+
+const tlBox = document.getElementById("timeline"), tlTip = tipFor(tlBox);
+function drawTimeline() {
+  const col = DYC(); const W = Math.max(320, tlBox.clientWidth), lanes = DY.map(d => d[0]);
+  const laneH = 32, top = 4, H = top + lanes.length * laneH + 26;
+  const svg = svgIn(tlBox, W, H, "Timeline of events by type, 4 to 11 December 2026");
+  const probe = svg.append("text").attr("font-size", 11);
+  const lw = W < 560 ? 0 : d3.max(DY, d => probe.text(d[1]).node().getComputedTextLength()) + 14; probe.remove();
+  const x = d3.scaleUtc([new Date("2026-12-04T00:00Z"), new Date("2026-12-12T00:00Z")], [lw + 4, W - 6]);
+  const pid = "h" + Math.random().toString(36).slice(2);
+  const pat = svg.append("defs").append("pattern").attr("id", pid).attr("width", 6).attr("height", 6).attr("patternUnits", "userSpaceOnUse").attr("patternTransform", "rotate(45)");
+  pat.append("line").attr("x1", 0).attr("y1", 0).attr("x2", 0).attr("y2", 6).attr("stroke", css("--rule")).attr("stroke-width", 3);
+  svg.append("rect").attr("x", x(new Date("2026-12-09T00:00Z"))).attr("y", 0).attr("width", x(new Date("2026-12-12T00:00Z")) - x(new Date("2026-12-09T00:00Z"))).attr("height", H - 22).attr("fill", `url(#${pid})`);
+  svg.append("text").attr("x", (x(new Date("2026-12-09T00:00Z")) + x(new Date("2026-12-12T00:00Z"))) / 2).attr("y", (H - 22) / 2).attr("text-anchor", "middle").attr("font-size", 10.5).attr("font-weight", 700).attr("fill", css("--ink-3")).attr("paint-order", "stroke").attr("stroke", css("--sheet")).attr("stroke-width", 4).text("Reporting gap");
+  d3.utcDays(new Date("2026-12-04T00:00Z"), new Date("2026-12-12T00:00Z")).forEach(d => { svg.append("line").attr("x1", x(d)).attr("x2", x(d)).attr("y1", 0).attr("y2", H - 22).attr("stroke", css("--rule")); svg.append("text").attr("x", x(d) + (x(d3.utcDay.offset(d, 1)) - x(d)) / 2).attr("y", H - 8).attr("text-anchor", "middle").attr("font-size", 10).attr("fill", css("--ink-3")).text(d3.utcFormat("%-d %b")(d)); });
+  lanes.forEach((k, i) => {
+    const y = top + i * laneH + laneH / 2;
+    if (lw) svg.append("text").attr("y", y).attr("dy", ".32em").attr("font-size", 11).attr("fill", css("--ink-2")).text(DYN[k]);
+    svg.append("line").attr("x1", lw + 4).attr("x2", W - 6).attr("y1", y).attr("y2", y).attr("stroke", css("--rule")).attr("stroke-dasharray", "2 3");
+    const seen = {}, cnt = d3.rollup(INCIDENTS.filter(r => r.dyad === k), v => v.length, r => r.date);
+    INCIDENTS.filter(r => r.dyad === k).sort((a, b) => a.date.localeCompare(b.date)).forEach(r => {
+      const m = (seen[r.date] = (seen[r.date] || 0) + 1) - 1, nn = cnt.get(r.date);
+      const cx = x(new Date(r.date + "T12:00:00Z")) + (m - (nn - 1) / 2) * 12, one = ONE(r), c = col[k];
+      const grp = svg.append("g").style("cursor", "pointer").on("mousemove", ev => tlTip.show(ev, r)).on("mouseleave", tlTip.hide);
+      if (r.end_date) { const ex = x(new Date(r.end_date + "T12:00:00Z")), yy = y + 8 + (m % 2) * 3; grp.append("line").attr("x1", cx).attr("x2", ex).attr("y1", yy).attr("y2", yy).attr("stroke", c).attr("stroke-width", 2).attr("stroke-linecap", "round").attr("opacity", .6); grp.append("circle").attr("cx", ex).attr("cy", yy).attr("r", 2.2).attr("fill", c).attr("opacity", .8); }
+      grp.append("circle").attr("cx", cx).attr("cy", y).attr("r", 5.2).attr("fill", one ? css("--sheet") : c).attr("stroke", one ? c : css("--sheet")).attr("stroke-width", one ? 2 : 1.2);
+    });
+    if (!lw) svg.append("circle").attr("cx", 6).attr("cy", y).attr("r", 4).attr("fill", col[k]);
+  });
+}
+
+let FILTER = "all";
+function drawLog() {
+  const F = document.getElementById("filt"); F.replaceChildren();
+  [["all", "All"], ["Tigray", "Tigray"], ["Amhara", "Amhara"], ["rep", "Reported"], ["one", "One-sided claims"]].forEach(([k, nm]) => {
+    const b = document.createElement("button"); b.type = "button"; b.textContent = nm; b.setAttribute("aria-pressed", FILTER === k); b.onclick = () => { FILTER = k; drawLog(); }; F.appendChild(b);
+  });
+  const dl = document.createElement("button"); dl.type = "button"; dl.className = "dl"; dl.textContent = "Download data (CSV)"; dl.onclick = downloadCSV; F.appendChild(dl);
+  const col = DYC(); const T = document.getElementById("logb"); T.replaceChildren();
+  const rows = INCIDENTS.filter(r => FILTER === "all" || r.region === FILTER || (FILTER === "one" && ONE(r)) || (FILTER === "rep" && !ONE(r))).slice().sort((a, b) => a.date.localeCompare(b.date));
+  document.getElementById("logtitle").textContent = FILTER === "all" ? `All ${INCIDENTS.length} events` : `${rows.length} of ${INCIDENTS.length} events`;
+  rows.forEach(r => {
+    const tr = document.createElement("tr");
+    const td1 = document.createElement("td"); td1.textContent = span(r); td1.style.whiteSpace = "nowrap";
+    const td2 = document.createElement("td"); const bb = document.createElement("b"); bb.textContent = r.place; td2.append(bb, document.createElement("br"), `${r.region}, ${r.zone}`);
+    const td3 = document.createElement("td"); const p = document.createElement("span"); p.className = "pill" + (ONE(r) ? " ring" : ""); if (ONE(r)) p.style.borderColor = col[r.dyad]; else p.style.background = col[r.dyad];
+    const ty = document.createElement("b"); ty.textContent = r.event_type + ". ";
+    td3.append(p, ty, r.summary, document.createElement("br"));
+    const cf = document.createElement("span"); cf.className = "conf " + (ONE(r) ? "x" : "r"); cf.textContent = ONE(r) ? r.confidence + " · one-sided" : r.confidence; td3.appendChild(cf);
+    const td4 = document.createElement("td");
+    [[r.source, r.url], [r.source2, r.url2]].filter(z => z[0]).forEach((z, i) => { if (i) td4.append(document.createElement("br")); if (isHttp(z[1])) { const a = document.createElement("a"); a.href = z[1]; a.target = "_blank"; a.rel = "noopener"; a.textContent = z[0] + " ↗"; td4.appendChild(a); } else td4.append(z[0]); });
+    tr.append(td1, td2, td3, td4); T.appendChild(tr);
+  });
+  document.getElementById("footn").textContent = INCIDENTS.length;
+}
+function downloadCSV() {
+  const cols = ["id", "date", "end_date", "region", "zone", "place", "lat", "lon", "precision", "event_type", "actor_sector", "actors", "summary", "fatalities", "confidence", "source", "url", "source2", "url2"];
+  const q = (v) => `"${String(v ?? "").replace(/"/g, '""')}"`;
+  const csv = [cols.join(",")].concat(INCIDENTS.map(r => cols.map(c => q(r[c])).join(","))).join("\n");
+  const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob(["﻿" + csv], { type: "text/csv" })); a.download = "tigray_amhara_events_4-11dec2026.csv"; document.body.appendChild(a); a.click(); a.remove();
+}
+
+function drawAll() { drawHead(); drawViews(); drawDyads(); drawFronts(); drawTypes(); mapBox.querySelectorAll("svg").forEach(e => e.remove()); drawMap(); drawTimeline(); drawLog(); }
+document.getElementById("theme").onclick = () => {
+  const r = document.documentElement, dark = r.dataset.theme ? r.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+  r.dataset.theme = dark ? "light" : "dark"; drawAll();
+};
+let rw = 0; addEventListener("resize", () => { if (Math.abs(innerWidth - rw) > 20) { rw = innerWidth; drawAll(); } });
+rw = innerWidth; drawAll();
+</script>
+</body>
+</html>
