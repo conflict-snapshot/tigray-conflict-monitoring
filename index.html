@@ -3,60 +3,62 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Condensed:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
 <title>Tigray Conflict Monitor · 4–11 December 2026</title>
 <meta name="description" content="Conflict events in Tigray and Amhara, 4–11 December 2026: where fighting happened, who fought whom, and how solid each report is.">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.8.5/d3.min.js"></script>
 <style>
 :root{
-  --paper:#e9eef2; --sheet:#ffffff; --ink:#122634; --ink-2:#44596a; --ink-3:#7d8e9b; --rule:#dde5eb; --soft:#f2f6f8;
-  --blue:#156082; --blue-dk:#0d4560; --blue-lt:#4f93b5; --blue-xl:#8fbfd6; --red:#c62828; --red-lt:#ec8a84;
-  --band:#156082; --band-ink:#ffffff; --band-mute:#c7dde8; --hl:#ffb3ab;
-  --c-gov:#c62828; --c-strike:#0d4560; --c-fano:#e07b2e; --c-rsf:#7b3fa0; --c-unk:#8a99a6;
-  --land:#f1f5f8; --land-out:#e3eaef; --focus:#e4ecf2; --sea:#f8fafb;
-  --f:Verdana,"DejaVu Sans",Geneva,Tahoma,sans-serif;
+  --paper:#edf1f0; --sheet:#ffffff; --ink:#2E3539; --ink-2:#4e5a5b; --ink-3:#818c8c; --rule:#dce5e4; --soft:#f1f5f4;
+  --blue:#639795; --blue-dk:#3f6e6c; --blue-lt:#8fb5b3; --blue-xl:#c3d8d7; --red:#E6435A; --red-lt:#f19aa6;
+  --band:#639795; --band-ink:#ffffff; --band-mute:#eef5f4; --hl:#ffd3d9;
+  --c-gov:#E6435A; --c-strike:#3f6e6c; --c-fano:#e0a43a; --c-rsf:#2E3539; --c-unk:#9aa5a4;
+  --land:#f4f7f6; --land-out:#e6ecea; --focus:#e1ecea; --sea:#f9fbfa;
+  --f:"IBM Plex Sans Condensed","Arial Narrow",Verdana,sans-serif;
 }
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
-  --paper:#08141c; --sheet:#0d1f2b; --ink:#e8eef2; --ink-2:#b0c1cd; --ink-3:#7f93a2; --rule:#1d3443; --soft:#122a39;
-  --blue:#2a87b3; --blue-dk:#7fb6d3; --blue-lt:#4fa3c9; --blue-xl:#9fd0e6; --red:#ef5a50; --red-lt:#f6a29c;
-  --band:#0f4a66; --band-mute:#a9c7d6; --c-gov:#ef5a50; --c-strike:#7fb6d3; --c-fano:#f0a060; --c-rsf:#b98ad6; --c-unk:#7f93a2;
-  --land:#132e3e; --land-out:#0c2230; --focus:#1a3a4d; --sea:#0a1b26; color-scheme:dark}}
+  --paper:#1c2224; --sheet:#262d2f; --ink:#eef2f1; --ink-2:#bcc7c6; --ink-3:#8a9695; --rule:#3a4446; --soft:#2f383a;
+  --blue:#7fb0ae; --blue-dk:#a9cecc; --blue-lt:#8fb5b3; --blue-xl:#5d7f7d; --red:#f0687b; --red-lt:#f4a3ae;
+  --band:#3f6e6c; --band-mute:#d6e6e4; --c-gov:#f0687b; --c-strike:#a9cecc; --c-fano:#ecb55a; --c-rsf:#d7dcdc; --c-unk:#8a9695;
+  --land:#2b3436; --land-out:#20282a; --focus:#33403f; --sea:#1f2729; color-scheme:dark}}
 :root[data-theme="dark"]{
-  --paper:#08141c; --sheet:#0d1f2b; --ink:#e8eef2; --ink-2:#b0c1cd; --ink-3:#7f93a2; --rule:#1d3443; --soft:#122a39;
-  --blue:#2a87b3; --blue-dk:#7fb6d3; --blue-lt:#4fa3c9; --blue-xl:#9fd0e6; --red:#ef5a50; --red-lt:#f6a29c;
-  --band:#0f4a66; --band-mute:#a9c7d6; --c-gov:#ef5a50; --c-strike:#7fb6d3; --c-fano:#f0a060; --c-rsf:#b98ad6; --c-unk:#7f93a2;
-  --land:#132e3e; --land-out:#0c2230; --focus:#1a3a4d; --sea:#0a1b26; color-scheme:dark}
+  --paper:#1c2224; --sheet:#262d2f; --ink:#eef2f1; --ink-2:#bcc7c6; --ink-3:#8a9695; --rule:#3a4446; --soft:#2f383a;
+  --blue:#7fb0ae; --blue-dk:#a9cecc; --blue-lt:#8fb5b3; --blue-xl:#5d7f7d; --red:#f0687b; --red-lt:#f4a3ae;
+  --band:#3f6e6c; --band-mute:#d6e6e4; --c-gov:#f0687b; --c-strike:#a9cecc; --c-fano:#ecb55a; --c-rsf:#d7dcdc; --c-unk:#8a9695;
+  --land:#2b3436; --land-out:#20282a; --focus:#33403f; --sea:#1f2729; color-scheme:dark}
 *{box-sizing:border-box}
 html,body{margin:0}
-body{background:var(--paper);color:var(--ink);font-family:var(--f);font-size:12px;line-height:1.45;padding-block:20px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+body{background:var(--paper);color:var(--ink);font-family:var(--f);font-size:14px;line-height:1.45;padding-block:20px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
 .sheet{max-width:1400px;margin-inline:auto;background:var(--sheet);border-radius:8px;overflow:hidden;box-shadow:0 1px 2px #12263414,0 12px 40px #1226341a}
 .mast{position:relative;background:var(--band);color:var(--band-ink);padding:13px 26px 12px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:20px;align-items:end;border-bottom:4px solid var(--red)}
-.kicker{font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--band-mute);display:flex;gap:12px;flex-wrap:wrap}
+.kicker{font-size:11.7px;letter-spacing:.14em;text-transform:uppercase;color:var(--band-mute);display:flex;gap:12px;flex-wrap:wrap}
 .kicker b{color:#fff}
-h1{font-weight:700;font-size:28px;line-height:1.1;margin:6px 0 6px;letter-spacing:-.01em;text-wrap:balance}
+h1{font-weight:700;font-size:32.8px;line-height:1.1;margin:6px 0 6px;letter-spacing:-.01em;text-wrap:balance}
 h1 em{color:var(--hl);font-style:normal}
-.dek{margin:0;color:var(--band-mute);font-size:12px;max-width:120ch}
+.dek{margin:0;color:var(--band-mute);font-size:14px;max-width:120ch}
 .dek b{color:#fff}
-.period{font-size:10.5px;color:var(--band-mute);text-align:right;line-height:1.6;white-space:nowrap}
-.period strong{display:block;font-size:20px;color:#fff;font-weight:700;line-height:1.2}
-.theme{position:absolute;z-index:2;top:12px;right:16px;font:inherit;font-size:10px;background:transparent;color:var(--band-mute);border:1px solid #ffffff40;border-radius:999px;padding:2px 9px;cursor:pointer}
+.dek a{color:#fff;text-decoration:underline;text-underline-offset:2px}
+.period{font-size:12.3px;color:var(--band-mute);text-align:right;line-height:1.6;white-space:nowrap}
+.period strong{display:block;font-size:23.4px;color:#fff;font-weight:700;line-height:1.2}
+.theme{position:absolute;z-index:2;top:12px;right:16px;font:inherit;font-size:11.7px;background:transparent;color:var(--band-mute);border:1px solid #ffffff40;border-radius:999px;padding:2px 9px;cursor:pointer}
 .strip-head{display:flex;justify-content:space-between;gap:12px;padding:11px 26px 6px;flex-wrap:wrap}
-.label{font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-3)}
+.label{font-size:11.1px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-3)}
 .cards{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;padding:0 26px 13px}
 .card{background:var(--soft);border-radius:6px;padding:8px 12px 10px;min-width:0;display:flex;flex-direction:column;gap:1px;position:relative;overflow:hidden;border-top:3px solid var(--blue-xl)}
 .card.hot{background:var(--blue);color:#fff;border-top-color:var(--red)}
 .card.hot .k,.card.hot .d{color:#d9e8f0}
 .card.warn{border-top-color:var(--red)}
-.card .k{font-size:11px;color:var(--ink-2);line-height:1.3;min-height:2.6em}
-.card .v{font-size:30px;font-weight:700;line-height:1.05;margin-top:2px;font-variant-numeric:tabular-nums}
-.card .v small{font-size:14px;font-weight:400;opacity:.8}
-.card .d{font-size:10.5px;color:var(--ink-3);margin-top:3px}
+.card .k{font-size:12.9px;color:var(--ink-2);line-height:1.3;min-height:2.6em}
+.card .v{font-size:35.1px;font-weight:700;line-height:1.05;margin-top:2px;font-variant-numeric:tabular-nums}
+.card .v small{font-size:16.4px;font-weight:400;opacity:.8}
+.card .d{font-size:12.3px;color:var(--ink-3);margin-top:3px}
 .card .bar{position:absolute;left:0;bottom:0;height:3px;background:var(--red)}
 .main{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:24px;padding:10px 26px 14px;border-top:1px solid var(--rule)}
 .sec-t{grid-column:1/-1;display:flex;justify-content:space-between;align-items:end;gap:16px;flex-wrap:wrap}
-h2{font-weight:700;font-size:17px;line-height:1.2;margin:3px 0 0;text-wrap:balance;color:var(--ink)}
-h3{font-weight:700;font-size:12.5px;margin:0 0 6px;color:var(--blue)}
-.note{font-size:10px;color:var(--ink-3);margin:6px 0 0;line-height:1.4}
-.legend{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:10.5px;color:var(--ink-2)}
+h2{font-weight:700;font-size:19.9px;line-height:1.2;margin:3px 0 0;text-wrap:balance;color:var(--ink)}
+h3{font-weight:700;font-size:14.6px;margin:0 0 6px;color:var(--blue)}
+.note{font-size:11.7px;color:var(--ink-3);margin:6px 0 0;line-height:1.4}
+.legend{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12.3px;color:var(--ink-2)}
 .legend span{display:inline-flex;align-items:center;gap:5px}
 .legend i{width:9px;height:9px;border-radius:50%;display:inline-block}
 .legend i.ring{background:transparent!important;border:2px solid var(--ink-2);width:10px;height:10px}
@@ -67,7 +69,7 @@ h3{font-weight:700;font-size:12.5px;margin:0 0 6px;color:var(--blue)}
 .when{padding:12px 26px 14px;border-top:1px solid var(--rule)}
 .lower{display:grid;grid-template-columns:minmax(0,1fr);gap:24px;padding:12px 26px 14px;border-top:1px solid var(--rule)}
 .log{max-height:520px;overflow:auto;border:1px solid var(--rule);border-radius:6px}
-.log table{width:100%;border-collapse:collapse;font-size:10.5px}
+.log table{width:100%;border-collapse:collapse;font-size:12.3px}
 .log th{position:sticky;top:0;background:var(--soft);text-align:left;font-weight:700;color:var(--ink-2);padding:6px 8px;border-bottom:1px solid var(--rule);z-index:1}
 .log td{padding:6px 8px;border-bottom:1px solid var(--rule);vertical-align:top;color:var(--ink-2)}
 .log td b{color:var(--ink);font-weight:700}
@@ -75,28 +77,28 @@ h3{font-weight:700;font-size:12.5px;margin:0 0 6px;color:var(--blue)}
 .log tr.on td{background:var(--soft)}
 .pill{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;vertical-align:middle}
 .pill.ring{background:transparent!important;border:1.8px solid}
-.conf{display:inline-block;font-size:9.5px;font-weight:700;padding:1px 6px;border-radius:999px;white-space:nowrap;margin-top:3px}
-.conf.c{background:#e3f1ea;color:#1d6b46} .conf.r{background:var(--soft);color:var(--ink-2);border:1px solid var(--rule)} .conf.x{color:var(--red);border:1px dashed var(--red)}
+.conf{display:inline-block;font-size:11.1px;font-weight:700;padding:1px 6px;border-radius:999px;white-space:nowrap;margin-top:3px}
+.conf.c{background:#e1ecea;color:#3f6e6c} .conf.r{background:var(--soft);color:var(--ink-2);border:1px solid var(--rule)} .conf.x{color:var(--red);border:1px dashed var(--red)}
 :root[data-theme="dark"] .conf.c{background:#14382a;color:#7fd3a6}
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .conf.c{background:#14382a;color:#7fd3a6}}
 .filt{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 8px;align-items:center}
-.filt button{font:inherit;font-size:10.5px;border:1px solid var(--rule);background:var(--sheet);color:var(--ink-2);border-radius:999px;padding:3px 10px;cursor:pointer}
+.filt button{font:inherit;font-size:12.3px;border:1px solid var(--rule);background:var(--sheet);color:var(--ink-2);border-radius:999px;padding:3px 10px;cursor:pointer}
 .filt button[aria-pressed="true"]{background:var(--blue);border-color:var(--blue);color:#fff}
 .filt .dl{margin-left:auto;color:var(--blue);border-color:var(--blue)}
 .views{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 8px}
-.views button{font:inherit;font-size:10.5px;border:1px solid var(--rule);background:var(--sheet);color:var(--ink-2);border-radius:999px;padding:3px 10px;cursor:pointer}
+.views button{font:inherit;font-size:12.3px;border:1px solid var(--rule);background:var(--sheet);color:var(--ink-2);border-radius:999px;padding:3px 10px;cursor:pointer}
 .views button[aria-pressed="true"]{background:var(--blue);border-color:var(--blue);color:#fff}
-.foot{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;padding:8px 26px 10px;font-size:9.5px;color:var(--ink-3);border-top:1px solid var(--rule);background:var(--soft)}
-.tip{position:absolute;pointer-events:none;background:var(--sheet);color:var(--ink);border:1px solid var(--rule);border-radius:6px;box-shadow:0 8px 24px #12263426;padding:7px 9px;font-size:11px;line-height:1.4;max-width:300px;z-index:9}
-.tip .h{font-size:10px;color:var(--ink-3)} .tip .t{font-weight:700}
+.foot{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;padding:8px 26px 10px;font-size:11.1px;color:var(--ink-3);border-top:1px solid var(--rule);background:var(--soft)}
+.tip{position:absolute;pointer-events:none;background:var(--sheet);color:var(--ink);border:1px solid var(--rule);border-radius:6px;box-shadow:0 8px 24px #12263426;padding:7px 9px;font-size:12.9px;line-height:1.4;max-width:300px;z-index:9}
+.tip .h{font-size:11.7px;color:var(--ink-3)} .tip .t{font-weight:700}
 .tip .x{margin-top:5px;padding-top:5px;border-top:1px solid var(--rule);color:var(--ink-2)}
 .tip b{font-weight:700;color:var(--ink)}
-.tip .src{margin-top:5px;font-size:10px;color:var(--ink-3)}
+.tip .src{margin-top:5px;font-size:11.7px;color:var(--ink-3)}
 .mapwrap{position:relative;border:1px solid var(--rule);border-radius:8px;overflow:hidden}
 .mapwrap .chart{min-height:360px}
 .pin{cursor:pointer}.pin:focus{outline:none}
 .pin.on path{stroke:var(--ink);stroke-width:2.2;stroke-dasharray:none}
-.mlegend{position:absolute;left:10px;bottom:10px;background:color-mix(in srgb,var(--sheet) 92%,transparent);border:1px solid var(--rule);border-radius:6px;padding:6px 9px;font-size:10.5px;line-height:1.75;color:var(--ink-2)}
+.mlegend{position:absolute;left:10px;bottom:10px;background:color-mix(in srgb,var(--sheet) 92%,transparent);border:1px solid var(--rule);border-radius:6px;padding:6px 9px;font-size:12.3px;line-height:1.75;color:var(--ink-2)}
 .mlegend div{display:flex;align-items:center;gap:6px;white-space:nowrap}
 .mlegend hr{border:0;border-top:1px solid var(--rule);margin:3px 0}
 .mtip{max-width:310px}
@@ -104,7 +106,7 @@ h3{font-weight:700;font-size:12.5px;margin:0 0 6px;color:var(--blue)}
 @media (max-width:1100px){.main{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr)}.lower{grid-template-columns:minmax(0,1fr)}}
 @media (max-width:760px){.cards{grid-template-columns:repeat(3,minmax(0,1fr))}.main{grid-template-columns:1fr}.mast{grid-template-columns:1fr}.period{text-align:left}}
 @media (max-width:700px){.theme{position:static;margin-bottom:8px;justify-self:start}}
-@media (max-width:600px){h1{font-size:21px}.mast{padding:12px 16px}.cards,.main,.when,.lower,.strip-head,.foot{padding-left:16px;padding-right:16px}}
+@media (max-width:600px){h1{font-size:24.6px}.mast{padding:12px 16px}.cards,.main,.when,.lower,.strip-head,.foot{padding-left:16px;padding-right:16px}}
 @media (max-width:460px){.cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media print{body{background:#fff;padding:0}.sheet{box-shadow:none;border-radius:0;max-width:none}.theme,.filt,.views{display:none}.log{max-height:none}}
 </style>
@@ -115,7 +117,7 @@ h3{font-weight:700;font-size:12.5px;margin:0 0 6px;color:var(--blue)}
     <button class="theme" id="theme" type="button">Light / dark</button>
     <div>
       <div class="kicker"><b>Tigray Conflict Monitor</b><span>Weekly incident dashboard · Tigray and Amhara</span></div>
-      <h1>Fighting concentrates on <em>Irob and the Eritrean border</em> as Fano gains in Gojjam and alleged RSF deployments shadow north-west Amhara</h1>
+      <h1>Fighting in Tigray eases from last week, as Fano attacks <em>pull pressure south and west</em> into Amhara</h1>
       <p class="dek" id="dek"></p>
     </div>
     <div class="period"><strong>4 – 11 Dec 2026</strong>Weekly snapshot · Updated 11 Dec 2026</div>
@@ -133,10 +135,10 @@ h3{font-weight:700;font-size:12.5px;margin:0 0 6px;color:var(--blue)}
       <div class="views" id="views"></div>
       <div class="mapwrap"><div class="chart" id="map"></div>
         <div class="mlegend" aria-label="Map key">
-          <div><svg width="12" height="16" viewBox="-7 -17 14 18"><path d="M0,0 C-1.3,-4 -5.5,-6.5 -5.5,-10.5 A5.5,5.5 0 1 1 5.5,-10.5 C5.5,-6.5 1.3,-4 0,0 Z" fill="#d0283e" stroke="#fff"/></svg>Non-State Armed Group (TDF, Fano, RSF)</div>
-          <div><svg width="12" height="16" viewBox="-7 -17 14 18"><path d="M0,0 C-1.3,-4 -5.5,-6.5 -5.5,-10.5 A5.5,5.5 0 1 1 5.5,-10.5 C5.5,-6.5 1.3,-4 0,0 Z" fill="#1f6b3d" stroke="#fff"/></svg>Security Forces (ENDF, federal police)</div>
-          <div><svg width="12" height="16" viewBox="-7 -17 14 18"><path d="M0,0 C-1.3,-4 -5.5,-6.5 -5.5,-10.5 A5.5,5.5 0 1 1 5.5,-10.5 C5.5,-6.5 1.3,-4 0,0 Z" fill="#7c828d" stroke="#fff"/></svg>Unattributed or disputed</div>
-          <hr><div><svg width="12" height="16" viewBox="-7 -17 14 18"><path d="M0,0 C-1.3,-4 -5.5,-6.5 -5.5,-10.5 A5.5,5.5 0 1 1 5.5,-10.5 C5.5,-6.5 1.3,-4 0,0 Z" fill="none" stroke="#7c828d" stroke-width="1.6" stroke-dasharray="2.2 1.6"/></svg>Hollow: one-sided claim or unverified</div>
+          <div><svg width="12" height="16" viewBox="-7 -17 14 18"><path d="M0,0 C-1.3,-4 -5.5,-6.5 -5.5,-10.5 A5.5,5.5 0 1 1 5.5,-10.5 C5.5,-6.5 1.3,-4 0,0 Z" fill="#E6435A" stroke="#fff"/></svg>Non-State Armed Group (TDF, Fano, RSF)</div>
+          <div><svg width="12" height="16" viewBox="-7 -17 14 18"><path d="M0,0 C-1.3,-4 -5.5,-6.5 -5.5,-10.5 A5.5,5.5 0 1 1 5.5,-10.5 C5.5,-6.5 1.3,-4 0,0 Z" fill="#3f6e6c" stroke="#fff"/></svg>Security Forces (ENDF, federal police)</div>
+          <div><svg width="12" height="16" viewBox="-7 -17 14 18"><path d="M0,0 C-1.3,-4 -5.5,-6.5 -5.5,-10.5 A5.5,5.5 0 1 1 5.5,-10.5 C5.5,-6.5 1.3,-4 0,0 Z" fill="#9aa5a4" stroke="#fff"/></svg>Unattributed or disputed</div>
+          <hr><div><svg width="12" height="16" viewBox="-7 -17 14 18"><path d="M0,0 C-1.3,-4 -5.5,-6.5 -5.5,-10.5 A5.5,5.5 0 1 1 5.5,-10.5 C5.5,-6.5 1.3,-4 0,0 Z" fill="none" stroke="#9aa5a4" stroke-width="1.6" stroke-dasharray="2.2 1.6"/></svg>Hollow: one-sided claim or unverified</div>
         </div></div>
       <p class="note">Markers coloured by actor; clashes between the TDF or Fano and federal forces are coloured as NSAG. Hollow dashed markers are one-sided claims or reports the outlet could not verify. Point at or tap a marker for details and source; use Irob close-up to separate the border cluster. Some locations are given only by district or road; outlines are simplified.</p>
     </div>
@@ -476,13 +478,13 @@ const INCIDENTS = [
 "event_type": "Armed clash",
 "actor_sector": "NSAG",
 "actors": "Fano vs army, police and riot police",
-"summary": "A Fano statement claimed about two hours of fighting with the army, police and riot police around Fendika on Sunday morning.",
-"fatalities": "Not reported",
+"summary": "AFNM units (66th Division, 105th Corps) claimed an attack on government forces in Fendika town, with about two hours of intense fighting on Sunday morning. Fano claimed more than 45 government troops killed, more than 60 wounded and several patrol vehicles disabled.",
+"fatalities": ">45 government troops (Fano claim)",
 "confidence": "Claimed",
 "source": "Mereja",
 "url": "https://mereja.com/index/840075",
-"source2": "",
-"url2": ""
+"source2": "Amhara War Updates on X",
+"url2": "https://x.com/AmharaWarUpdate/status/2130618460480913589"
 },
 {
 "id": "E23",
@@ -523,6 +525,27 @@ const INCIDENTS = [
 "confidence": "Reported",
 "source": "ACLED Ethiopia alerts",
 "url": "https://acleddata.com/ethiopia-alerts-archive",
+"source2": "",
+"url2": ""
+},
+{
+"id": "E25",
+"date": "2026-12-07",
+"end_date": "",
+"region": "Amhara",
+"zone": "West Gojjam",
+"place": "Gebeze Maryam (Quarit woreda)",
+"lat": 10.97,
+"lon": 37.42,
+"precision": "Town (approx.)",
+"event_type": "Armed clash",
+"actor_sector": "NSAG",
+"actors": "Fano (AFNM 33rd Division, 102nd Corps) vs militia and police",
+"summary": "AFNM units claimed an attack on militia and police in Gebeze Maryam and surrounding areas, freeing civilians detained over alleged Fano ties. Fano claimed the woreda militia head among the dead, more than 20 captured (other accounts: about 42 killed, 18 captured) and two of its own fighters killed. Reprisals against civilians were alleged afterwards.",
+"fatalities": "Contested; Fano claims about 42 government side, 2 Fano",
+"confidence": "Claimed",
+"source": "Amhara War Updates on X",
+"url": "https://x.com/AmharaWarUpdate/status/2130618460480913589",
 "source2": "",
 "url2": ""
 },
@@ -728,8 +751,9 @@ const n = (f) => INCIDENTS.filter(f).length;
 function drawHead() {
   const d = document.getElementById("dek"); d.replaceChildren();
   const b = (t) => { const e = document.createElement("b"); e.textContent = t; return e; };
-  d.append(b(String(INCIDENTS.length)), " conflict events recorded in Tigray and Amhara, ", b(String(n(r => r.region === "Tigray"))), " of them in Tigray. Irob woreda on the Eritrean border accounted for ",
-    b(String(n(r => IROB.test(r.place)))), ", under federal drone strikes and artillery. ", b(String(n(ONE))), " events rest on one side's word or could not be verified, including all reports of RSF fighters in north-west Amhara.");
+  const lk = document.createElement("a"); lk.href = "https://english.ahram.org.eg/News/583735.aspx"; lk.target = "_blank"; lk.rel = "noopener"; lk.textContent = "shifting";
+  d.append("Compared with the previous week, fighting inside Tigray eased overall, but the broader security picture remained volatile, with pressure ", lk,
+    " south and west into Amhara, where Fano intensified attacks on federal forces. This shift in the geography of fighting adds another layer of uncertainty to the northern conflict. How competing demands to respond in both Tigray and Amhara will affect the military balance in the north remains unclear, but they could constrain the scope for sustained operations and make a prolonged period of localised confrontation more likely than an immediate major border offensive.");
   const C = document.getElementById("cards"); C.replaceChildren();
   const irob = n(r => IROB.test(r.place));
   const F = [
@@ -756,7 +780,7 @@ function drawHead() {
 }
 
 let VIEW = "all", MAPSEL = null;
-const ACOL = { "NSAG": "#d0283e", "Security Forces": "#1f6b3d", "Unattributed": "#7c828d" };
+const ACOL = { "NSAG": "#E6435A", "Security Forces": "#3f6e6c", "Unattributed": "#9aa5a4" };
 const PIN = "M0,0 C-1.3,-4 -5.5,-6.5 -5.5,-10.5 A5.5,5.5 0 1 1 5.5,-10.5 C5.5,-6.5 1.3,-4 0,0 Z";
 const mapBox = document.getElementById("map");
 function drawViews() {
@@ -785,11 +809,11 @@ function drawMap() {
   const eth = feats.find(f => f.properties.name === "Ethiopia"); if (eth) svg.append("path").attr("d", path(eth)).attr("fill", "none").attr("stroke", css("--ink-2")).attr("stroke-width", 1).attr("opacity", .6);
   const inB = ([x, y], pad = 30) => x > pad && x < W - pad && y > 14 && y < H - 8;
   const countries = VIEW === "Irob" ? [["ERITREA", 39.52, 14.565]] : [["ERITREA", 38.7, 15.15], ["SUDAN", 35.35, 13.6], ["AFAR", 40.55, 12.4], ["OROMIA", 37.6, 9.05]];
-  countries.forEach(([t, lo, la]) => { const p = proj([lo, la]); if (inB(p)) svg.append("text").attr("x", p[0]).attr("y", p[1]).attr("text-anchor", "middle").attr("font-size", 10).attr("letter-spacing", ".18em").attr("fill", css("--ink-3")).text(t); });
-  (VIEW === "Irob" ? [["Irob", 39.6, 14.33]] : [["Tigray", 38.75, 13.55], ["Amhara", 38.25, 11.0]]).forEach(([t, lo, la]) => { const p = proj([lo, la]); if (inB(p) && (VIEW === "all" || VIEW === "Irob" || VIEW === t)) svg.append("text").attr("x", p[0]).attr("y", p[1]).attr("text-anchor", "middle").attr("font-size", 15).attr("font-style", "italic").attr("font-family", "Georgia,serif").attr("fill", css("--ink-3")).text(t); });
+  countries.forEach(([t, lo, la]) => { const p = proj([lo, la]); if (inB(p)) svg.append("text").attr("x", p[0]).attr("y", p[1]).attr("text-anchor", "middle").attr("font-size", 11.7).attr("letter-spacing", ".18em").attr("fill", css("--ink-3")).text(t); });
+  (VIEW === "Irob" ? [["Irob", 39.6, 14.33]] : [["Tigray", 38.75, 13.55], ["Amhara", 38.25, 11.0]]).forEach(([t, lo, la]) => { const p = proj([lo, la]); if (inB(p) && (VIEW === "all" || VIEW === "Irob" || VIEW === t)) svg.append("text").attr("x", p[0]).attr("y", p[1]).attr("text-anchor", "middle").attr("font-size", 17.5).attr("font-style", "italic").attr("fill", css("--ink-3")).text(t); });
   const towns = VIEW === "Irob" ? [["Adigrat", 39.462, 14.277], ["Zalambessa", 39.393, 14.47], ["Dawhan", 39.625, 14.415], ["Alitena", 39.52, 14.45]]
     : [["Mekelle", 39.475, 13.497], ["Gondar", 37.47, 12.6], ["Bahir Dar", 37.39, 11.59], ["Adigrat", 39.46, 14.28], ["Shire", 38.28, 14.1], ["Dessie", 39.63, 11.13], ["Metema", 36.16, 12.96], ["Debre Birhan", 39.53, 9.68]];
-  towns.forEach(([t, lo, la]) => { const [x, y] = proj([lo, la]); if (!inB([x, y], 10)) return; svg.append("circle").attr("cx", x).attr("cy", y).attr("r", 2.2).attr("fill", css("--ink-3")); svg.append("text").attr("x", x + 5).attr("y", y + 11).attr("font-size", 10.5).attr("fill", css("--ink-2")).attr("paint-order", "stroke").attr("stroke", css("--sheet")).attr("stroke-width", 3).text(t); });
+  towns.forEach(([t, lo, la]) => { const [x, y] = proj([lo, la]); if (!inB([x, y], 10)) return; svg.append("circle").attr("cx", x).attr("cy", y).attr("r", 2.2).attr("fill", css("--ink-3")); svg.append("text").attr("x", x + 5).attr("y", y + 11).attr("font-size", 12.3).attr("fill", css("--ink-2")).attr("paint-order", "stroke").attr("stroke", css("--sheet")).attr("stroke-width", 3).text(t); });
   const rows = INCIDENTS.filter(r => VIEW === "all" || (VIEW === "Irob" ? /Irob|Dawhan|Alitena|Asimba|Adigrat|Zalambessa/.test(r.place) : r.region === VIEW));
   const pts = rows.map(r => { const [x, y] = proj([+r.lon, +r.lat]); return { r, x, y }; });
   pts.forEach((p, i) => { let k = 0; for (let j = 0; j < i; j++) if (Math.hypot(pts[j].x - p.x, pts[j].y - p.y) < 10) k++; if (k) { const a = k * 2.4, rr = 9 + 3 * k; p.x += Math.cos(a) * rr; p.y += Math.sin(a) * rr; } });
@@ -830,49 +854,49 @@ function drawMap() {
 const dyBox = document.getElementById("dyads"), dyTip = tipFor(dyBox);
 function drawDyads() {
   const col = DYC(); const rows = DY.map(([k, nm]) => { const a = INCIDENTS.filter(r => r.dyad === k); return { k, nm, inc: a.length, one: a.filter(ONE).length, a }; });
-  const W = Math.max(280, dyBox.clientWidth), rh = 34, H = rows.length * rh;
+  const W = Math.max(280, dyBox.clientWidth), rh = 38, H = rows.length * rh;
   const svg = svgIn(dyBox, W, H, "Events by who fought whom");
   const mx = d3.max(rows, r => r.inc), bw = W * 0.56, u = bw / mx;
   rows.forEach((r, i) => {
     const y = i * rh;
-    svg.append("text").attr("x", 0).attr("y", y + 11).attr("font-size", 11.5).attr("fill", css("--ink")).text(r.nm);
+    svg.append("text").attr("x", 0).attr("y", y + 11).attr("font-size", 13.5).attr("fill", css("--ink")).text(r.nm);
     const gg = svg.append("g").attr("transform", `translate(0,${y + 17})`);
     r.a.slice().sort((p, q) => ONE(p) - ONE(q)).forEach((e, j) => gg.append("rect").attr("x", j * u + (ONE(e) ? .8 : 0)).attr("y", ONE(e) ? .8 : 0).attr("width", Math.max(2, u - 2 - (ONE(e) ? 1.6 : 0))).attr("height", ONE(e) ? 8.4 : 10).attr("rx", 2)
       .attr("fill", ONE(e) ? css("--sheet") : col[r.k]).attr("stroke", col[r.k]).attr("stroke-width", ONE(e) ? 1.6 : 0)
       .on("mousemove", ev => dyTip.show(ev, e)).on("mouseleave", dyTip.hide).style("cursor", "pointer"));
-    gg.append("text").attr("x", r.inc * u + 6).attr("y", 5).attr("dy", ".35em").attr("font-size", 11).attr("fill", css("--ink-2")).text(`${r.inc}${r.one ? ` · ${r.one} one-sided` : ""}`);
+    gg.append("text").attr("x", r.inc * u + 6).attr("y", 5).attr("dy", ".35em").attr("font-size", 12.9).attr("fill", css("--ink-2")).text(`${r.inc}${r.one ? ` · ${r.one} one-sided` : ""}`);
   });
 }
 
 function drawFronts() {
   const box = document.getElementById("fronts");
   const rows = d3.rollups(INCIDENTS, v => ({ s: v.filter(r => !ONE(r)).length, o: v.filter(ONE).length }), r => r.front).sort((a, b) => (b[1].s + b[1].o) - (a[1].s + a[1].o));
-  const W = Math.max(280, box.clientWidth), rh = 20, H = rows.length * rh + 4;
+  const W = Math.max(280, box.clientWidth), rh = 23, H = rows.length * rh + 4;
   const svg = svgIn(box, W, H, "Events by front");
-  const pr = svg.append("text").attr("font-size", 10.5); const lw = Math.min(W * .62, d3.max(rows, r => pr.text(r[0]).node().getComputedTextLength()) + 12); pr.remove();
+  const pr = svg.append("text").attr("font-size", 12.3); const lw = Math.min(W * .62, d3.max(rows, r => pr.text(r[0]).node().getComputedTextLength()) + 12); pr.remove();
   const x = d3.scaleLinear([0, d3.max(rows, r => r[1].s + r[1].o)], [0, W - lw - 28]);
   rows.forEach(([fr, v], i) => {
     const y = i * rh;
-    svg.append("text").attr("x", 0).attr("y", y + 8).attr("dy", ".35em").attr("font-size", 10.5).attr("fill", css("--ink")).text(fr);
+    svg.append("text").attr("x", 0).attr("y", y + 8).attr("dy", ".35em").attr("font-size", 12.3).attr("fill", css("--ink")).text(fr);
     svg.append("rect").attr("x", lw).attr("y", y + 2).attr("width", x(v.s)).attr("height", 12).attr("fill", css("--blue"));
     svg.append("rect").attr("x", lw + x(v.s)).attr("y", y + 2.75).attr("width", Math.max(0, x(v.o) - 1)).attr("height", 10.5).attr("fill", "none").attr("stroke", css("--red")).attr("stroke-width", 1.5).attr("stroke-dasharray", "3 1.5");
-    svg.append("text").attr("x", lw + x(v.s + v.o) + 5).attr("y", y + 8).attr("dy", ".35em").attr("font-size", 10.5).attr("fill", css("--ink-2")).text(v.s + v.o);
+    svg.append("text").attr("x", lw + x(v.s + v.o) + 5).attr("y", y + 8).attr("dy", ".35em").attr("font-size", 12.3).attr("fill", css("--ink-2")).text(v.s + v.o);
   });
 }
 
 function drawTypes() {
   const box = document.getElementById("types");
   const rows = d3.rollups(INCIDENTS, v => ({ s: v.filter(r => !ONE(r)).length, o: v.filter(ONE).length }), r => r.event_type).sort((a, b) => (b[1].s + b[1].o) - (a[1].s + a[1].o) || a[0].localeCompare(b[0]));
-  const W = Math.max(280, box.clientWidth), rh = 20, H = rows.length * rh + 4;
+  const W = Math.max(280, box.clientWidth), rh = 23, H = rows.length * rh + 4;
   const svg = svgIn(box, W, H, "Events by kind");
-  const pr = svg.append("text").attr("font-size", 10.5); const lw = Math.min(W * .62, d3.max(rows, r => pr.text(r[0]).node().getComputedTextLength()) + 12); pr.remove();
+  const pr = svg.append("text").attr("font-size", 12.3); const lw = Math.min(W * .62, d3.max(rows, r => pr.text(r[0]).node().getComputedTextLength()) + 12); pr.remove();
   const x = d3.scaleLinear([0, d3.max(rows, r => r[1].s + r[1].o)], [0, W - lw - 28]);
   rows.forEach(([t, v], i) => {
     const y = i * rh;
-    svg.append("text").attr("x", 0).attr("y", y + 8).attr("dy", ".35em").attr("font-size", 10.5).attr("fill", css("--ink")).text(t);
+    svg.append("text").attr("x", 0).attr("y", y + 8).attr("dy", ".35em").attr("font-size", 12.3).attr("fill", css("--ink")).text(t);
     svg.append("rect").attr("x", lw).attr("y", y + 2).attr("width", x(v.s)).attr("height", 12).attr("fill", css("--blue"));
     if (v.o) svg.append("rect").attr("x", lw + x(v.s)).attr("y", y + 2.75).attr("width", Math.max(0, x(v.o) - 1)).attr("height", 10.5).attr("fill", "none").attr("stroke", css("--red")).attr("stroke-width", 1.5).attr("stroke-dasharray", "3 1.5");
-    svg.append("text").attr("x", lw + x(v.s + v.o) + 5).attr("y", y + 8).attr("dy", ".35em").attr("font-size", 10.5).attr("fill", css("--ink-2")).text(v.s + v.o);
+    svg.append("text").attr("x", lw + x(v.s + v.o) + 5).attr("y", y + 8).attr("dy", ".35em").attr("font-size", 12.3).attr("fill", css("--ink-2")).text(v.s + v.o);
   });
 }
 
@@ -881,18 +905,18 @@ function drawTimeline() {
   const col = DYC(); const W = Math.max(320, tlBox.clientWidth), lanes = DY.map(d => d[0]);
   const laneH = 32, top = 4, H = top + lanes.length * laneH + 26;
   const svg = svgIn(tlBox, W, H, "Timeline of events by type, 4 to 11 December 2026");
-  const probe = svg.append("text").attr("font-size", 11);
+  const probe = svg.append("text").attr("font-size", 12.9);
   const lw = W < 560 ? 0 : d3.max(DY, d => probe.text(d[1]).node().getComputedTextLength()) + 14; probe.remove();
   const x = d3.scaleUtc([new Date("2026-12-04T00:00Z"), new Date("2026-12-12T00:00Z")], [lw + 4, W - 6]);
   const pid = "h" + Math.random().toString(36).slice(2);
   const pat = svg.append("defs").append("pattern").attr("id", pid).attr("width", 6).attr("height", 6).attr("patternUnits", "userSpaceOnUse").attr("patternTransform", "rotate(45)");
   pat.append("line").attr("x1", 0).attr("y1", 0).attr("x2", 0).attr("y2", 6).attr("stroke", css("--rule")).attr("stroke-width", 3);
   svg.append("rect").attr("x", x(new Date("2026-12-09T00:00Z"))).attr("y", 0).attr("width", x(new Date("2026-12-12T00:00Z")) - x(new Date("2026-12-09T00:00Z"))).attr("height", H - 22).attr("fill", `url(#${pid})`);
-  svg.append("text").attr("x", (x(new Date("2026-12-09T00:00Z")) + x(new Date("2026-12-12T00:00Z"))) / 2).attr("y", (H - 22) / 2).attr("text-anchor", "middle").attr("font-size", 10.5).attr("font-weight", 700).attr("fill", css("--ink-3")).attr("paint-order", "stroke").attr("stroke", css("--sheet")).attr("stroke-width", 4).text("Reporting gap");
-  d3.utcDays(new Date("2026-12-04T00:00Z"), new Date("2026-12-12T00:00Z")).forEach(d => { svg.append("line").attr("x1", x(d)).attr("x2", x(d)).attr("y1", 0).attr("y2", H - 22).attr("stroke", css("--rule")); svg.append("text").attr("x", x(d) + (x(d3.utcDay.offset(d, 1)) - x(d)) / 2).attr("y", H - 8).attr("text-anchor", "middle").attr("font-size", 10).attr("fill", css("--ink-3")).text(d3.utcFormat("%-d %b")(d)); });
+  svg.append("text").attr("x", (x(new Date("2026-12-09T00:00Z")) + x(new Date("2026-12-12T00:00Z"))) / 2).attr("y", (H - 22) / 2).attr("text-anchor", "middle").attr("font-size", 12.3).attr("font-weight", 700).attr("fill", css("--ink-3")).attr("paint-order", "stroke").attr("stroke", css("--sheet")).attr("stroke-width", 4).text("Reporting gap");
+  d3.utcDays(new Date("2026-12-04T00:00Z"), new Date("2026-12-12T00:00Z")).forEach(d => { svg.append("line").attr("x1", x(d)).attr("x2", x(d)).attr("y1", 0).attr("y2", H - 22).attr("stroke", css("--rule")); svg.append("text").attr("x", x(d) + (x(d3.utcDay.offset(d, 1)) - x(d)) / 2).attr("y", H - 8).attr("text-anchor", "middle").attr("font-size", 11.7).attr("fill", css("--ink-3")).text(d3.utcFormat("%-d %b")(d)); });
   lanes.forEach((k, i) => {
     const y = top + i * laneH + laneH / 2;
-    if (lw) svg.append("text").attr("y", y).attr("dy", ".32em").attr("font-size", 11).attr("fill", css("--ink-2")).text(DYN[k]);
+    if (lw) svg.append("text").attr("y", y).attr("dy", ".32em").attr("font-size", 12.9).attr("fill", css("--ink-2")).text(DYN[k]);
     svg.append("line").attr("x1", lw + 4).attr("x2", W - 6).attr("y1", y).attr("y2", y).attr("stroke", css("--rule")).attr("stroke-dasharray", "2 3");
     const seen = {}, cnt = d3.rollup(INCIDENTS.filter(r => r.dyad === k), v => v.length, r => r.date);
     INCIDENTS.filter(r => r.dyad === k).sort((a, b) => a.date.localeCompare(b.date)).forEach(r => {
